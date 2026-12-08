@@ -192,6 +192,11 @@ h1,h2,h3,.font-head{font-family:Oswald,sans-serif;letter-spacing:.3px}
 .rm-h-it{border:1px solid var(--bord);border-radius:14px;background:#fff;padding:12px 14px}.rm-h-it .t{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .rm-badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#eef1f6;color:var(--ink)}.rm-badge.SAP,.rm-badge.DCD{background:#fde4e2;color:#a3221b}.rm-it input[type=checkbox]:disabled+.lb{opacity:.45}.rm-badge.SR{background:var(--orange-bg);color:#8a5a00}.rm-badge.DIV{background:#e3f0fb;color:#1d5a8f}
 .rm-h-it pre{white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#f6f7f9;border-radius:10px;padding:10px 12px;margin:10px 0 0}
+.ari-t td{padding:0;overflow:hidden}.ari-in{width:100%;height:18px;border:0;background:transparent;text-align:center;font:8pt Arial,sans-serif;color:#000;padding:0 2px}.ari-in:focus{outline:2px solid #1d4ed8;background:#fff}
+.ari-in.ari-big{font-size:13pt;font-weight:bold;color:#1d4ed8;height:28px}.ari-in.prop{color:#9a9a9a;font-style:italic}.ari-sel{font:bold 15pt Arial;border:1px solid #bbb;border-radius:4px;background:#fff2a8}
+.ari-x{width:100%;height:18px;border:0;background:transparent;font:bold 8pt Arial;cursor:pointer}.ari-x.prop{color:#9a9a9a}.ari-ok-td{text-align:center;border:0}
+.ari-ok{width:22px;height:17px;border:1px solid #c9ced8;border-radius:5px;background:#fff;color:#1f8a4c;font-weight:700;font-size:11px;line-height:1;cursor:pointer}.ari-ok:hover{background:#e3f5e9}.ari-ok.on{display:inline-block;width:22px;color:#1f8a4c;font-weight:700}
+.ari-lg{font-size:10px;color:#6b7387}
 .sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sheet-grid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:14px;background:#f4f6fa;border:1px solid transparent;font-size:12.5px;font-weight:500;color:var(--ink);text-align:center;line-height:1.2}
 .sheet-grid button .i{width:24px;height:24px;color:var(--ink-2)}
@@ -923,6 +928,7 @@ nav.sticky{box-shadow:0 2px 8px rgba(20,33,61,.06)}
       <button onclick="showView('formation')" id="nav-formation" class="nav-btn " data-short="Formation"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M12 14.2V21M9.9 11.4 3.6 9.6M14.1 11.4l6.3-1.8"/></svg><span>Formation</span></button>
       <button onclick="showView('competences')" id="nav-competences" class="nav-btn " data-short="Compétences"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M12 6.7v10.1M12 11H6.5a1.5 1.5 0 0 0-1.5 1.5v4.3M12 11h5.5a1.5 1.5 0 0 1 1.5 1.5v4.3"/></svg><span>Compétences</span></button>
       <button onclick="showView('icp')" id="nav-icp" class="nav-btn " data-short="ICP"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg><span>ICP</span></button>
+      <button onclick="showView('ari')" id="nav-ari" class="nav-btn " data-short="Relevés ARI"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9z"/><rect x="7" y="6" width="10" height="15" rx="3"/><path d="M10 11h4M10 15h4"/></svg><span>Relevés ARI</span></button>
       <button onclick="showView('anomalies')" id="nav-anomalies" class="nav-btn " data-short="Anomalies"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4.5M12 17.5v.01"/></svg><span>Anomalies</span></button>
       <button onclick="showView('outils')" id="nav-outils" class="nav-btn " data-short="Outils"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5h18v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/><path d="M8.5 9.5V6.5A1.5 1.5 0 0 1 10 5h4a1.5 1.5 0 0 1 1.5 1.5v3"/><path d="M3 13.5h18M10.5 12v3M13.5 12v3"/></svg><span>Outils</span></button>
       <button onclick="showView('inters')" id="nav-inters" class="nav-btn hidden" data-short="Mes interventions"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M18.4 5.6l-2.1 2.1M21 12h-3"/><path d="M5 20a7 7 0 0 1 14 0z"/><path d="M12 13v4"/></svg><span>Mes interventions</span></button>
@@ -1328,6 +1334,7 @@ nav.sticky{box-shadow:0 2px 8px rgba(20,33,61,.06)}
     <!-- ===== SITES & APPLIS ===== -->
     <section id="view-calendriers" class="view hidden space-y-5"><div id="cal-vue" class="space-y-5"></div></section>
     <section id="view-amicale" class="view hidden space-y-5"><div id="am-vue" class="space-y-5"></div></section>
+    <section id="view-ari" class="view hidden space-y-5"><div id="ari-vue" class="space-y-5"></div></section>
     <section id="view-icp" class="view hidden space-y-5"><div id="icp-vue" class="space-y-5"></div></section>
     <section id="view-liens" class="view hidden space-y-5">
       <div class="card overflow-hidden">
@@ -1844,6 +1851,7 @@ function normalize(d){
   if (!d.calh || typeof d.calh !== 'object' || Array.isArray(d.calh)) d.calh = {};
   if (!d.icpr || typeof d.icpr !== 'object' || Array.isArray(d.icpr)) d.icpr = {};
   if (!d.rmsg || typeof d.rmsg !== 'object' || Array.isArray(d.rmsg)) d.rmsg = {};
+  if (!d.ari || typeof d.ari !== 'object' || Array.isArray(d.ari)) d.ari = {};
   if (!d.menus || typeof d.menus !== 'object' || Array.isArray(d.menus)) d.menus = {};
   d.menus.labels = d.menus.labels || {}; d.menus.vis = d.menus.vis || {}; d.menus.custom = Array.isArray(d.menus.custom) ? d.menus.custom : [];
   if (!d.lus || typeof d.lus !== 'object' || Array.isArray(d.lus)) d.lus = {};
@@ -1877,6 +1885,7 @@ function flatten(d){
   if (d.icp) put('icp', d.icp);
   Object.keys(d.icpr || {}).forEach(k => { if (d.icpr[k]) put('icp:' + k, d.icpr[k]); });
   Object.keys(d.rmsg || {}).forEach(k => { if (d.rmsg[k]) put('rmsg:' + k, d.rmsg[k]); });
+  Object.keys(d.ari || {}).forEach(k => { if (d.ari[k]) put('ari:' + k, d.ari[k]); });
   if (d.menus && (Object.keys(d.menus.labels || {}).length || Object.keys(d.menus.vis || {}).length || (d.menus.custom || []).length || d.menus.theme || (d.menus.outils || []).length || d.menus.radio || d.menus.dash || d.menus.sites || d.menus.acces || d.menus.inters || d.menus.ref)) put('menus', d.menus);
   Object.keys(d.lus || {}).forEach(id => { const l = d.lus[id]; if (l && Object.keys(l).length) put('lu:' + id, l); });
   Object.keys(d.dispos).forEach(a => Object.keys(d.dispos[a] || {}).forEach(s => { const w = d.dispos[a][s]; if (w && Object.keys(w).length) put(`dispo:${a}:${s}`, w); }));
@@ -6722,6 +6731,136 @@ const _refreshState44 = refreshState;
 refreshState = async function(){ rafrEnCours = true; try { return await _refreshState44.apply(this, arguments); } finally { rafrEnCours = false; } };
 const _renderOutils44 = renderOutils;
 renderOutils = function(){ const pg = $('ot-page'); if (rafrEnCours && pg && !pg.classList.contains('hidden') && pg.innerHTML.trim()) { if (pg.querySelector('#rm-corps') && rmOng === 'hist') rmHist(); return; } _renderOutils44(); };
+
+// ==================== RELEVÉS ARI (relevé mensuel des ARI) ====================
+// Feuille identique au tableur « Releve_mensuel_ARI_Cadillac-Beguey » : bouteilles (32), dossards (14), masques (17), cagoules (5).
+// Clés serveur ari:<id>. « Nouvelle saisie » reprend le dernier relevé transmis : chaque ligne est à confirmer (✓) ou à corriger.
+const ARI_N = {b: 32, d: 14, m: 17, c: 5};
+const ARI_W = [34, 111, 106, 103, 16, 87, 103, 95, 103];
+const ARI_CFG = {titre: 'RELEVÉ MENSUEL DES ARI à faire pour le', cis: 'CIS DE : CADILLAC-BÉGUEY'};
+let ariBr = null, ariVue = null, ariOuv = {};
+const ARI_SEED = {"b": [{"n": "NK 8679", "s": "05/27", "a": "RESERVE"}, {"n": "NU 5780", "s": "06/27", "a": "RESERVE"}, {"n": "00 9489", "s": "01/29", "a": "RESERVE"}, {"n": "MY 5077", "s": "07/28", "a": "RESERVE"}, {"n": "OW 7375", "s": "08/29", "a": "CCF6-1"}, {"n": "VB 5229", "s": "08/27", "a": "CCF6-2"}, {"n": "", "s": "", "a": "CCF6-3"}, {"n": "", "s": "", "a": "CCF6-4"}, {"n": "OW 7463", "s": "06/29", "a": "ECH 24"}, {"n": "MY 4804", "s": "05/28", "a": "ECH 24"}, {"n": "PM 4344", "s": "01/27", "a": "ECH 24"}, {"n": "VB 5207", "s": "06/27", "a": "ECH 24"}, {"n": "ON 5175", "s": "10/28", "a": "FGPSR"}, {"n": "MY 4507", "s": "10/28", "a": "FGPSR"}, {"n": "TM 5300", "s": "02/29", "a": "FGPSR"}, {"n": "NU 6068", "s": "05/27", "a": "FGPSR"}, {"n": "PM 4326", "s": "11/28", "a": "FGPSR"}, {"n": "NU 6068", "s": "08/27", "a": "FGPSR"}, {"n": "MY 5323", "s": "11/28", "a": "FGPSR"}, {"n": "MY 4536", "s": "11/28", "a": "FGPSR"}, {"n": "ND 3547", "s": "08/29", "a": "FGPSR"}, {"n": "SR 2776", "s": "11/27", "a": "FGPSR"}, {"n": "NX 9181", "s": "11/27", "a": "FPTGP"}, {"n": "OW 7383", "s": "06/29", "a": "FPTGP"}, {"n": "ON 5146", "s": "05/28", "a": "FPTGP"}, {"n": "ND 3589", "s": "05/29", "a": "FPTGP"}, {"n": "PM 4499", "s": "01/27", "a": "FPTGP"}, {"n": "NK 8369", "s": "07/27", "a": "FPTGP"}, {"n": "NU 6247", "s": "08/27", "a": "FPTGP"}, {"n": "TM 5311", "s": "12/28", "a": "FPTGP"}, {"n": "ND 3348", "s": "07/29", "a": "FPTGP"}, {"n": "MY 4593", "s": "08/29", "a": "FPTGP"}], "d": [{"n": "BRMF 2952", "a": "ECH 24"}, {"n": "BRME 0124", "a": "ECH 24"}, {"n": "BRMJ 2484", "a": "FGPSR"}, {"n": "BRMJ 1860", "a": "FGPSR"}, {"n": "BRMJ 3169", "a": "FGPSR"}, {"n": "BRMF 2943", "a": "FGPSR"}, {"n": "BRMB 3179", "a": "FGPSR"}, {"n": "BRMD 4272", "a": "FGPSR"}, {"n": "BRMJ 1998", "a": "FPTGP"}, {"n": "BRMD 4263", "a": "FPTGP"}, {"n": "BRMF 3769", "a": "FPTGP"}, {"n": "BRMD 4265", "a": "FPTGP"}, {"n": "BRMF 3904", "a": "FPTGP"}, {"n": "BRMJ 2898", "a": "FPTGP"}], "m": [{"n": "359", "g": "X", "r": "", "a": "ECH 24"}, {"n": "439", "g": "", "r": "X", "a": "ECH 24"}, {"n": "245", "g": "X", "r": "", "a": "FGPSR"}, {"n": "410", "g": "X", "r": "", "a": "FGPSR"}, {"n": "525", "g": "", "r": "X", "a": "FGPSR"}, {"n": "710", "g": "", "r": "X", "a": "FGPSR"}, {"n": "454", "g": "X", "r": "", "a": "FGPSR"}, {"n": "126", "g": "X", "r": "", "a": "FGPSR"}, {"n": "468", "g": "X", "r": "", "a": "FPTGP"}, {"n": "571", "g": "X", "r": "", "a": "FPTGP"}, {"n": "117", "g": "X", "r": "", "a": "FPTGP"}, {"n": "264", "g": "", "r": "X", "a": "FPTGP"}, {"n": "352", "g": "", "r": "X", "a": "FPTGP"}, {"n": "783", "g": "", "r": "X", "a": "FPTGP"}, {"n": "557", "g": "X", "r": "", "a": "RESERVE"}, {"n": "342", "g": "X", "r": "", "a": "RESERVE"}, {"n": "198", "g": "X", "r": "", "a": "RESERVE"}], "c": [{"n": "CAG- 30209", "a": "ECH 24"}, {"n": "CAG- 30203", "a": "FGPSR"}, {"n": "CAG- 30204", "a": "FPTGP"}, {"n": "CAG-LT 30195", "a": "FPTGP"}, {"n": "CAG-LT 30204", "a": "FPTGP"}]};   // valeurs du tableur d'origine, proposées au premier relevé
+TAB_SHORT.ari = 'Relevés ARI'; TAB_SHORT_ORIG.ari = 'Relevés ARI'; MENU_BASE.ari = 'agent';
+UI_ICONS.ari = '<path d="M9 3h6v3H9z"/><rect x="7" y="6" width="10" height="15" rx="3"/><path d="M10 11h4M10 15h4"/>';
+function ariListe(){ return Object.values(data.ari || {}).filter(Boolean).sort((a, b) => (b.t || 0) - (a.t || 0)); }
+function ariVide(){ return {b: Array.from({length: ARI_N.b}, () => ({n: '', s: '', a: ''})), d: Array.from({length: ARI_N.d}, () => ({n: '', a: ''})),
+  m: Array.from({length: ARI_N.m}, () => ({n: '', g: '', r: '', a: ''})), c: Array.from({length: ARI_N.c}, () => ({n: '', a: ''}))}; }
+function ariMoisSuivant(){ const d = new Date(); return d.toISOString().slice(0, 10); }
+function ariNouvelle(){
+  const der = ariListe()[0], src = der || ARI_SEED, v = ariVide(), moi = vraiMoi() || currentUser, ok = {};
+  ['b', 'd', 'm', 'c'].forEach(k => v[k].forEach((x, i) => { const y = (src[k] || [])[i] || {}; Object.assign(x, y); if (!Object.values(y).some(Boolean)) ok[k + i] = 1; }));   // ligne vide : rien à vérifier
+  ariBr = Object.assign(v, {date: ariMoisSuivant(), eq: moi && moi.equipeNum ? String(moi.equipeNum) : (der ? der.eq : '1'), ctrl: moi ? agentName(moi) : '', dctrl: todayISO(),
+    ok, depuis: der ? der.id : 'tableur'});
+  ariVue = null; renderAri();
+}
+function ariAnnuler(){ if (ariBr && !confirm('Abandonner cette saisie ?')) return; ariBr = null; renderAri(); }
+const ariEsc = t => esc(t == null ? '' : String(t));
+const ariYel = '#fff2a8', ariHd = '#2b2b2b';
+// rendu de la feuille : mode 'edit' (saisie), 'voir' (lecture), 'export' (impression / Excel)
+function ariFeuille(R, mode){
+  const ed = mode === 'edit', ex = mode === 'export', ok = (R.ok || {});
+  const td = (st, html, cs) => `<td${cs ? ` colspan="${cs}"` : ''} style="${st}">${html}</td>`;
+  const B = 'border:1px solid #000;', C = 'text-align:center;vertical-align:middle;', F8 = 'font-size:8pt;', HD = `${B}${C}background:${ariHd};color:#fff;font-weight:bold;font-size:7pt;line-height:1.05;white-space:pre-line;`;
+  const cell = (k, i, f, w) => { const val = (R[k][i] || {})[f] || '', conf = !ed || ok[k + i];
+    if (!ed) return ariEsc(val);
+    if (f === 'g' || f === 'r') return `<button class="ari-x ${conf ? '' : 'prop'}" data-r="${k + i}" onclick="ariCase('${k}',${i},'${f}')">${val ? 'X' : ''}</button>`;
+    return `<input class="ari-in ${conf ? '' : 'prop'}" data-r="${k + i}" onfocus="if(this.classList.contains('prop')){const e=this;setTimeout(()=>e.select(),0)}" value="${ariEsc(val)}" oninput="ariSaisie(this,'${k}',${i},'${f}')" >`; };
+  const Y = (extra) => `${B}${C}${F8}background:${ariYel};padding:0 2px;${extra || ''}`, W = `${B}${C}${F8}background:#fff;`;
+  const okBtn = (k, i) => ed ? `<td class="ari-ok-td" data-ok="${k + i}">${ok[k + i] ? '<span class="ari-ok on">✓</span>' : `<button class="ari-ok" title="Valeur identique : confirmer" onclick="ariConf('${k}',${i})">✓</button>`}</td>` : '';
+  const rows = [];
+  const col = ARI_W.map(w => `<col style="width:${w}px">`).join('') + (ed ? '<col style="width:30px"><col style="width:30px">' : '');
+  rows.push(`<tr style="height:32px">${td(`${B}background:#1a1a1a;color:#fff;font-weight:bold;font-size:14pt;text-align:right;padding-right:8px;`, ARI_CFG.titre, 7)}${td(`${B}${C}background:${ariYel};color:#1d4ed8;font-weight:bold;font-size:14pt;`, ed ? `<input type="date" class="ari-in ari-big" value="${ariEsc(R.date)}" onchange="ariBr.date=this.value">` : ariEsc(fmtIcpDate(R.date)), 2)}${ed ? '<td></td><td></td>' : ''}</tr>`);
+  rows.push(`<tr style="height:26px">${td(`${B}${C}font-weight:bold;font-size:16pt;background:#fff;`, ed ? `ÉQUIPE <select class="ari-sel" onchange="ariBr.eq=this.value">${['1', '2', '3', '4'].map(e => `<option ${String(R.eq) === e ? 'selected' : ''}>${e}</option>`).join('')}</select>` : 'ÉQUIPE ' + ariEsc(R.eq), 9)}${ed ? '<td></td><td></td>' : ''}</tr>`);
+  rows.push(`<tr style="height:24px">${td(`border-bottom:2px solid #000;${C}font-weight:bold;font-size:10pt;background:#fff;`, ARI_CFG.cis, 4)}<td colspan="${ed ? 7 : 5}"></td></tr>`);
+  rows.push(`<tr style="height:20px"><td colspan="${ed ? 11 : 9}"></td></tr>`);
+  const hdB = ['', 'N° BOUTEILLE', 'DATE EN SERVICE\n(prochain contrôle\npériodique 40 mois)', 'Affectation\n(Fourgon/Échelle/\nCCF/Réserve)'];
+  const hdD = ['', 'N° DOSSARD', 'Affectation\n(Fourgon/Échelle/\nRéserve)'], hdM = ['N° MASQUE', 'Griffes', 'Résilles', 'Affectation\n(Fourgon/Échelle/\nRéserve)'];
+  rows.push(`<tr style="height:50px">${hdB.map(h => td(HD, h)).join('')}<td></td>${hdD.map(h => td(HD, h)).join('')}<td></td>${ed ? '<td class="ari-ok-td"><b class="ari-lg">B</b></td><td class="ari-ok-td"><b class="ari-lg">D</b></td>' : ''}</tr>`);
+  for (let r = 0; r < 33; r++) {   // lignes 6 à 38 de la feuille
+    let h = '';
+    if (r < ARI_N.b) h += td(W, r + 1) + td(Y(), cell('b', r, 'n')) + td(Y(), cell('b', r, 's')) + td(Y(), cell('b', r, 'a')); else h += '<td></td><td></td><td></td><td></td>';
+    h += '<td></td>';
+    if (r < ARI_N.d) h += td(W, r + 1) + td(Y(), cell('d', r, 'n')) + td(Y(), cell('d', r, 'a')) + '<td></td>';
+    else if (r === ARI_N.d) h += '<td></td><td></td><td></td><td></td>';
+    else if (r === ARI_N.d + 1) h += hdM.map(x => td(HD, x)).join('');
+    else { const i = r - ARI_N.d - 2; h += i < ARI_N.m ? td(Y(), cell('m', i, 'n')) + td(Y(), cell('m', i, 'g')) + td(Y(), cell('m', i, 'r')) + td(Y(), cell('m', i, 'a')) : '<td></td><td></td><td></td><td></td>'; }
+    if (ed) { const j = r - ARI_N.d - 2; h += (r < ARI_N.b ? okBtn('b', r) : '<td></td>') + (r < ARI_N.d ? okBtn('d', r) : (j >= 0 && j < ARI_N.m ? okBtn('m', j) : r === ARI_N.d + 1 ? '<td class="ari-ok-td"><b class="ari-lg">M</b></td>' : '<td></td>')); }
+    rows.push(`<tr style="height:19px">${h}</tr>`);
+  }
+  rows.push(`<tr style="height:24px">${td(HD, '')}${td(HD, 'N° CAGOULE')}${td(HD, 'Affectation (Fourgon/Échelle)', 2)}<td colspan="5"></td>${ed ? '<td class="ari-ok-td"><b class="ari-lg">C</b></td><td></td>' : ''}</tr>`);
+  for (let i = 0; i < ARI_N.c; i++) rows.push(`<tr style="height:19px">${td(W, i + 1)}${td(Y(), cell('c', i, 'n'))}${td(Y(), cell('c', i, 'a'), 2)}<td colspan="5"></td>${ed ? okBtn('c', i) + '<td></td>' : ''}</tr>`);
+  rows.push(`<tr style="height:21px"><td colspan="${ed ? 11 : 9}"></td></tr><tr style="height:21px"><td colspan="${ed ? 11 : 9}"></td></tr>`);
+  rows.push(`<tr style="height:21px">${td(`border-bottom:1px solid #000;font-size:9pt;background:#fff;`, 'Grade/nom de l\'agent contrôleur :', 4)}<td></td>${td(`border-bottom:1px solid #000;font-size:9pt;background:#fff;`, 'Date du contrôle :', 4)}${ed ? '<td></td><td></td>' : ''}</tr>`);
+  rows.push(`<tr style="height:26px">${td(`${B}font-size:8pt;background:${ariYel};padding:0 4px;`, ed ? `<input class="ari-in" style="text-align:left" value="${ariEsc(R.ctrl)}" oninput="ariBr.ctrl=this.value">` : ariEsc(R.ctrl), 4)}<td></td>${td(`${B}${C}font-size:8pt;background:${ariYel};`, ed ? `<input type="date" class="ari-in" value="${ariEsc(R.dctrl)}" onchange="ariBr.dctrl=this.value">` : ariEsc(fmtIcpDate(R.dctrl)), 4)}${ed ? '<td></td><td></td>' : ''}</tr>`);
+  return `<table class="ari-t" style="border-collapse:collapse;table-layout:fixed;font-family:Arial,Helvetica,sans-serif;${ex ? '' : 'min-width:' + (ARI_W.reduce((a, b) => a + b) + (ed ? 60 : 0)) + 'px;'}"><colgroup>${col}</colgroup>${rows.join('')}</table>`;
+}
+function ariMarque(k, i){   // confirme une ligne sans tout redessiner (garde le curseur dans la case)
+  ariBr.ok[k + i] = 1; document.querySelectorAll(`#ari-zone [data-r="${k + i}"]`).forEach(e => e.classList.remove('prop'));
+  const t = document.querySelector(`#ari-zone [data-ok="${k + i}"]`); if (t) t.innerHTML = '<span class="ari-ok on">✓</span>';
+  const n = ariReste(), e = $('ari-reste'); if (e) e.innerHTML = n ? `<span class="icp-b warn">${n} ligne(s) à vérifier</span><button class="btn btn-light" onclick="ariToutConf()">✓ Tout confirmer</button>` : '<span class="icp-b ok">Toutes les lignes sont vérifiées</span>';
+}
+function ariSaisie(el, k, i, f){ ariBr[k][i][f] = el.value; if (!ariBr.ok[k + i]) ariMarque(k, i); }
+function ariCase(k, i, f){ ariBr[k][i][f] = ariBr[k][i][f] ? '' : 'X'; const b = document.querySelector(`#ari-zone [data-r="${k + i}"][onclick*="'${f}'"]`); if (b) b.textContent = ariBr[k][i][f]; ariMarque(k, i); }
+function ariConf(k, i){ ariMarque(k, i); }
+function ariToutConf(){ ['b', 'd', 'm', 'c'].forEach(k => ariBr[k].forEach((x, i) => { ariBr.ok[k + i] = 1; })); ariMaj(); }
+function ariReste(){ let n = 0; ['b', 'd', 'm', 'c'].forEach(k => ariBr[k].forEach((x, i) => { if (!ariBr.ok[k + i]) n++; })); return n; }
+function ariMaj(){ const sc = $('ari-zone') ? $('ari-zone').scrollLeft : 0, y = window.scrollY; renderAri(); if ($('ari-zone')) $('ari-zone').scrollLeft = sc; window.scrollTo(0, y); }
+function ariTransmettre(){
+  const n = ariReste();
+  if (n && !confirm(`${n} ligne(s) n’ont pas été vérifiées (en gris). Transmettre quand même ?`)) return;
+  if (!ariBr.ctrl.trim()) return showToast('Indiquez le grade et le nom de l’agent contrôleur');
+  const moi = vraiMoi() || currentUser, id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const net = a => a.map(x => { const o = {}; Object.keys(x).forEach(k => { if (x[k]) o[k] = x[k]; }); return o; });
+  const rec = {id, t: Date.now(), par: moi.id, date: ariBr.date, eq: ariBr.eq, ctrl: ariBr.ctrl.trim(), dctrl: ariBr.dctrl, b: net(ariBr.b), d: net(ariBr.d), m: net(ariBr.m), c: net(ariBr.c)};
+  if (JSON.stringify(rec).length > 19000) return showToast('Relevé trop volumineux');
+  data.ari = data.ari || {}; data.ari[id] = rec; saveData();
+  ariBr = null; ariVue = id; showToast('Relevé ARI transmis et enregistré'); renderAri();
+}
+function ariSupprimer(id){ const r = data.ari[id]; if (!r || !confirm('Supprimer ce relevé ARI ?')) return; delete data.ari[id]; saveData(); if (ariVue === id) ariVue = null; renderAri(); }
+function ariPeutSuppr(r){ const m = vraiMoi(); return !!m && (m.isAdmin || isSog() || r.par === m.id); }
+// ---- exports identiques (Excel / PDF) ----
+function ariNomFic(R){ return `Releve_ARI_equipe${R.eq}_${(R.date || todayISO())}`; }
+function ariXls(id){
+  const R = data.ari[id]; if (!R) return;
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8">
+    <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Relevé ARI</x:Name><x:WorksheetOptions><x:DoNotDisplayGridlines/><x:Print><x:ValidPrinterInfo/><x:PaperSizeIndex>9</x:PaperSizeIndex><x:FitWidth>1</x:FitWidth><x:FitHeight>1</x:FitHeight></x:Print></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
+    <style>td{mso-number-format:"\\@";font-family:Arial}</style></head><body>${ariFeuille(R, 'export')}</body></html>`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + html], {type: 'application/vnd.ms-excel'})); a.download = ariNomFic(R) + '.xls'; document.body.appendChild(a); a.click(); a.remove();
+  showToast('Fichier Excel téléchargé');
+}
+function ariPdf(id){
+  const R = data.ari[id]; if (!R) return;
+  const w = window.open('', '_blank'); if (!w) return showToast('Autorisez les fenêtres pour exporter en PDF');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${ariNomFic(R)}</title><style>@page{size:A4 portrait;margin:10mm}body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .ari-t{margin:0 auto;zoom:1.05}.bar{font:14px Arial;padding:10px;text-align:center;background:#eef}@media print{.bar{display:none}}</style></head><body><div class="bar">Choisissez « Enregistrer au format PDF » dans la fenêtre d’impression.</div>${ariFeuille(R, 'export')}
+    <script>setTimeout(function(){window.print()},400)<\/script></body></html>`);
+  w.document.close();
+}
+function renderAri(){
+  const c = $('ari-vue'); if (!c) return;
+  const L = ariListe(), lib = r => `Relevé du ${esc(fmtIcpDate(r.date))} · Équipe ${esc(r.eq)} · ${esc(r.ctrl || '')}`;
+  let h = `<div class="card p-4"><div class="ot-head"><span class="ic" style="width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--ink),var(--ink-2));color:#fff">${uiIco('ari')}</span><div style="flex:1"><h2 class="font-head text-xl uppercase" style="color:var(--ink)">Relevés ARI</h2><p class="text-sm text-ink-500">Relevé mensuel des bouteilles, dossards, masques et cagoules.</p></div>
+    ${ariBr ? '' : '<button class="btn btn-red" onclick="ariNouvelle()">+ Nouvelle saisie</button>'}</div></div>`;
+  if (ariBr) {
+    const n = ariReste();
+    h += `<div class="card p-4 space-y-3"><div class="flex flex-wrap gap-2 items-center"><h3 class="font-semibold text-lg flex-1">Nouvelle saisie</h3>
+        <span id="ari-reste" class="flex gap-2 items-center">${n ? `<span class="icp-b warn">${n} ligne(s) à vérifier</span><button class="btn btn-light" onclick="ariToutConf()">✓ Tout confirmer</button>` : '<span class="icp-b ok">Toutes les lignes sont vérifiées</span>'}</span></div>
+      <p class="text-sm text-ink-500">${ariBr.depuis ? (ariBr.depuis === 'tableur' ? 'Premier relevé : les valeurs du tableur actuel sont proposées' : 'Les valeurs du dernier relevé sont proposées') + ' <b>en gris</b> : si c’est identique, cliquez sur <b>✓</b> au bout de la ligne ; sinon tapez la nouvelle valeur.' : 'Premier relevé : remplissez les cases jaunes.'} Griffes / Résilles : cliquez la case pour mettre ou enlever la croix.</p>
+      <div id="ari-zone" class="overflow-x-auto" style="background:#fff;padding:8px;border-radius:12px;border:1px solid var(--bord)">${ariFeuille(ariBr, 'edit')}</div>
+      <div class="flex flex-wrap gap-2 justify-end"><button class="btn btn-light" onclick="ariAnnuler()">Annuler</button><button class="btn btn-red" onclick="ariTransmettre()">📤 Transmettre</button></div></div>`;
+  } else if (ariVue && data.ari && data.ari[ariVue]) {
+    const R = data.ari[ariVue];
+    h += `<div class="card p-4 space-y-3"><div class="flex flex-wrap gap-2 items-center"><h3 class="font-semibold flex-1">${lib(R)}</h3><button class="btn btn-light" onclick="ariPdf('${R.id}')">⬇ PDF</button><button class="btn btn-light" onclick="ariXls('${R.id}')">⬇ Excel</button><button class="btn btn-light" onclick="ariVue=null;renderAri()">Fermer</button></div>
+      <div class="overflow-x-auto" style="background:#fff;padding:8px;border-radius:12px;border:1px solid var(--bord)">${ariFeuille(R, 'voir')}</div></div>`;
+  }
+  h += `<div class="card overflow-hidden"><div class="card-head"><h3>Relevés transmis (${L.length})</h3></div>${L.length ? L.map(r => `<div class="flex flex-wrap gap-2 items-center px-4 py-3" style="border-top:1px solid #eef0f2">
+      <div style="flex:1;min-width:200px"><div class="font-semibold">${lib(r)}</div><div class="text-xs text-ink-500">Contrôle du ${esc(fmtIcpDate(r.dctrl))} · transmis le ${new Date(r.t).toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'})} par ${esc(agentById(r.par) ? agentName(agentById(r.par)) : '—')}</div></div>
+      <button class="btn btn-light" style="padding:5px 12px" onclick="ariVue='${r.id}';ariBr=null;renderAri();window.scrollTo(0,0)">Voir</button><button class="btn btn-light" style="padding:5px 12px" onclick="ariPdf('${r.id}')">PDF</button><button class="btn btn-light" style="padding:5px 12px" onclick="ariXls('${r.id}')">Excel</button>
+      ${ariPeutSuppr(r) ? `<button class="text-xs text-red-700 hover:underline" onclick="ariSupprimer('${r.id}')">Supprimer</button>` : ''}</div>`).join('') : '<p class="p-4 text-sm text-ink-500">Aucun relevé transmis pour le moment. Cliquez sur « Nouvelle saisie ».</p>'}</div>`;
+  c.innerHTML = h;
+}
+const _showView49 = showView;
+showView = function(name){ _showView49(name); if (name === 'ari') renderAri(); };
 
 // ==================== DÉMARRAGE ====================
 boot();
