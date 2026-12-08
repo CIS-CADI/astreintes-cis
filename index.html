@@ -165,7 +165,12 @@ h1,h2,h3,.font-head{font-family:Oswald,sans-serif;letter-spacing:.3px}
 .icp-f label.l2{grid-column:span 2}@media (max-width:560px){.icp-f label.l2{grid-column:1/-1}}
 .icp-f input[type=checkbox]{width:20px;height:20px;accent-color:var(--rouge)}
 .icp-big{font-size:17px;font-weight:600}
-.icp-t td{padding:7px 9px;border-top:1px solid #eef0f2;font-size:14px;vertical-align:middle}.icp-t th{position:sticky;top:0;z-index:1}.icp-t tr.vide td{color:#8a92a6}.icp-t tr.clic{cursor:pointer}.icp-t tr.clic:hover td{background:#f6f8fb}
+.icp-t td{padding:7px 9px;border-top:1px solid #eef0f2;font-size:14px;vertical-align:middle}.icp-t th{position:sticky;top:0;z-index:1}.icp-t tr.vide td{color:#8a92a6}.icp-t tr.clic{cursor:pointer}
+@keyframes icpClig{0%,100%{background:#fff}50%{background:#fde2df}}@keyframes icpClig2{0%,100%{opacity:1}50%{opacity:.35}}
+.icp-t tr.icp-nv td{animation:icpClig 1.6s ease-in-out infinite}.icp-t tr.icp-nv td:first-child{box-shadow:inset 4px 0 0 #d2352b}.icp-clig{animation:icpClig2 1.1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.icp-t tr.icp-nv td{animation:none;background:#fde9e7}.icp-clig{animation:none}}
+.icp-plan{border:2px solid #f3c6c1;background:#fffafa}.icp-prog{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px}.icp-prog label{display:flex;gap:8px;align-items:center;font-size:14px}.icp-prog input{width:18px;height:18px;accent-color:var(--rouge)}
+.icp-rdv{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#e8eef9;color:#2c4a86;white-space:nowrap}.icp-rdv.retard{background:#d2352b;color:#fff}.icp-t tr.clic:hover td{background:#f6f8fb}
 .icp-hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.icp-hero .n{font-family:Oswald,sans-serif;font-size:44px;line-height:1;color:var(--ink)}
 .icp-bar{height:10px;border-radius:99px;background:#eef0f4;overflow:hidden;display:flex}.icp-bar i{display:block;height:100%}
 .icp-chart svg{width:100%;height:auto;display:block}
@@ -6025,7 +6030,8 @@ function icpEq(a){ return a && a.equipeNum ? eqNom(a.equipeNum) : 'Hors équipe'
 function icpEap1(id){ let ok = false; ((data.arbre || {}).branches || []).forEach(b => (b.items || []).forEach(it => { if (/EAP\s*-?\s*1(?!\d)/i.test((it.nom || '') + ' ' + (it.lien || '')) && cpNiv(id, it.id) >= 2) ok = true; })); return ok; }
 function icpSaisisseur(){ const m = vraiMoi(); if (!m) return false; const c = icpCfg(); return !!m.isAdmin || c.saisisseurs.concat(c.auto || []).includes(m.id) || icpEap1(m.id); }
 function icpVoitTout(){ return icpSaisisseur(); }   // sans la compétence EAP1 : seulement « Mon ICP »
-function icpAnnees(){ const a = new Set([new Date().getFullYear()]); Object.keys(data.icpr || {}).forEach(k => a.add(+k.split(':')[1])); return [...a].sort((x, y) => y - x); }
+let icpAnLoc = [], icpEtF = '';
+function icpAnnees(){ const a = new Set([new Date().getFullYear()].concat((data.icp && data.icp.annees) || [], icpAnLoc)); Object.keys(data.icpr || {}).forEach(k => a.add(+k.split(':')[1])); return [...a].sort((x, y) => y - x); }
 function icpSauver(){ saveData(); }
 // synchronise les détenteurs de la compétence EAP1 (calcul côté appli) pour que le serveur accepte leurs saisies
 function icpAssurerEap1(){
@@ -6077,6 +6083,12 @@ function icpMoi(){
   let h = `<div class="card p-5"><div class="icp-hero"><div><div class="text-sm text-ink-500">Test ${an}</div><div class="mt-1">${cour ? icpBadge(icpEtat(cour)) : icpBadge('', 'À passer cette année')}</div></div>`;
   if (cour) h += `<div><div class="n">${esc(icpCar(cour.cardio))}</div><div class="text-xs text-ink-500">palier cardio</div></div><div><div class="n">${esc(icpFmt(icpSec(cour.rdcpo)) || cour.rdcpo || '–')}</div><div class="text-xs text-ink-500">temps RDCPO</div></div>`;
   h += `</div>${cour && cour.date ? `<p class="text-sm text-ink-500 mt-3">Passé le ${esc(fmtIcpDate(cour.date))}${cour.ev1 ? ' · évaluateur : ' + esc(cour.ev1) + (cour.ev2 ? ', ' + esc(cour.ev2) : '') : ''}</p>` : ''}</div>`;
+  if (cour && (cour.plan || icpNonValide(cour))) { const P = cour.plan || {}, ref = P.ref ? agentById(P.ref) : null;
+    h += `<div class="card p-5 icp-plan space-y-2"><h3 class="font-semibold text-lg">📋 Mon plan d’accompagnement</h3>${cour.plan ? `
+      ${(P.prog || []).length ? `<ul class="text-sm" style="list-style:disc;padding-left:20px">${P.prog.map(i => `<li>${esc(ICP_PROG[i] || '')}</li>`).join('')}</ul>` : ''}
+      ${P.det ? `<p class="text-sm">${esc(P.det)}</p>` : ''}${P.obj ? `<p class="text-sm"><b>Objectif :</b> ${esc(P.obj)}</p>` : ''}${ref ? `<p class="text-sm"><b>Référent :</b> ${esc(agentName(ref))}</p>` : ''}
+      ${P.rdv ? `<p class="text-sm"><b>RDV de re-test :</b> <span class="icp-rdv ${icpRdvRetard(cour) ? 'retard' : ''}">${esc(fmtIcpDate(P.rdv))}</span></p>` : ''}
+      ${icpRetest(cour) ? `<p class="text-sm"><b>Re-test :</b> ${icpBadge(icpEtatFinal(cour))} · ${icpProgression(cour)}</p>` : ''}` : '<p class="text-sm text-ink-500">Votre résultat n’est pas validé : un plan d’accompagnement va vous être proposé par un EAP.</p>'}</div>`; }
   if (!L.length) return $('icp-corps').innerHTML = h + '<div class="card p-6 text-sm text-ink-500">Aucun résultat ICP enregistré pour le moment.</div>';
   h += icpGraph(L);
   h += `<div class="card overflow-hidden"><div class="card-head"><h3>Mes résultats par année</h3></div><div class="overflow-x-auto"><table class="ftbl icp-t"><thead><tr><th>Année</th><th>Date</th><th class="num">Cardio</th><th class="num">RDCPO</th><th>Évolution</th><th>État</th></tr></thead><tbody>`
@@ -6093,7 +6105,7 @@ function icpSaisie(){
   const evOpts = sel => '<option value="">—</option>' + icpAgents().map(a => { const n = a.nom + ' ' + (a.prenom || '').charAt(0); return `<option ${sel === n ? 'selected' : ''}>${esc(n)}</option>`; }).join('');
   let h = '';
   if (peut) h += `<div class="card p-5 space-y-4"><div class="flex flex-wrap gap-3 items-end justify-between"><div><h3 class="font-semibold text-lg">Saisir un résultat</h3><p class="text-sm text-ink-500">Réservé aux agents ayant la compétence EAP1. Choisissez l’agent : l’équipe et le résultat existant se remplissent tout seuls.</p></div>
-      <label class="text-sm font-semibold">Année <select class="sel" onchange="icpAnSel=+this.value;renderIcp()">${ans.concat(ans.includes(icpAnSel) ? [] : [icpAnSel]).map(y => `<option ${y === icpAnSel ? 'selected' : ''}>${y}</option>`).join('')}</select></label></div>
+      <div class="flex gap-2 items-end"><label class="text-sm font-semibold">Année <select class="sel" onchange="icpAnSel=+this.value;renderIcp()">${ans.concat(ans.includes(icpAnSel) ? [] : [icpAnSel]).map(y => `<option ${y === icpAnSel ? 'selected' : ''}>${y}</option>`).join('')}</select></label><button class="btn btn-light" onclick="icpNouvelleAnnee()">+ Créer une année</button></div></div>
     <div class="icp-f"><label class="l2">Agent<select id="icp-ag" class="sel icp-big" onchange="icpCharger()"><option value="">— Choisir un agent —</option>${(() => { const G = {}; icpAgents().forEach(a => (G[icpEq(a)] = G[icpEq(a)] || []).push(a));
         return Object.keys(G).sort((x, y) => x.localeCompare(y, 'fr', {numeric: true})).map(g => `<optgroup label="${esc(g)}">${G[g].map(a => `<option value="${a.id}">${esc(agentName(a))}${icpRec(a.id, icpAnSel) ? ' ✓' : ''}</option>`).join('')}</optgroup>`).join(''); })()}</select></label>
       <label>Équipe<input id="icp-eq" class="sel" disabled></label>
@@ -6107,22 +6119,41 @@ function icpSaisie(){
       <label style="flex-direction:row;align-items:center;gap:8px;padding-top:20px"><input id="icp-geef" type="checkbox"> Saisi dans GEEF</label>
       <label class="l2">Remarque<input id="icp-rq" class="sel" maxlength="140" placeholder="facultatif"></label></div>
     <div class="flex flex-wrap gap-3 items-center"><span>Résultat : <span id="icp-ap">${icpBadge('', '—')}</span></span><span id="icp-prec" class="text-sm text-ink-500"></span><span class="flex-1"></span>
-      <button class="btn btn-light hidden" id="icp-sup" onclick="icpSupprimer()">Supprimer</button><button class="btn btn-red" onclick="icpEnregistrer()">Enregistrer</button></div></div>`;
+      <button class="btn btn-light hidden" id="icp-sup" onclick="icpSupprimer()">Supprimer</button><button class="btn btn-red" onclick="icpEnregistrer()">Enregistrer</button></div></div><div id="icp-plan-box"></div>`;
   const eqs = [...new Set(icpAgents().map(icpEq))].sort((x, y) => x.localeCompare(y, 'fr', {numeric: true}));
   h += `<div class="card overflow-hidden"><div class="card-head"><div><h3>Résultats ${icpAnSel}</h3><p id="icp-cpt"></p></div>${peut ? '' : `<select class="sel" onchange="icpAnSel=+this.value;renderIcp()">${ans.map(y => `<option ${y === icpAnSel ? 'selected' : ''}>${y}</option>`).join('')}</select>`}</div>
     <div class="p-4 flex flex-wrap gap-2"><select class="sel" onchange="icpEqF=this.value;icpListe()"><option value="">Toutes les équipes</option>${eqs.map(e => `<option ${e === icpEqF ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
+      <select class="sel" onchange="icpEtF=this.value;icpListe()">${[['', 'Tous les états'], ['nv', 'Non validés uniquement'], ['plan', 'Avec plan d’accompagnement'], ['valide', 'Validés'], ['apasser', 'À passer'], ['bd', 'Blessés / dispensés']].map(([v, l]) => `<option value="${v}" ${v === icpEtF ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <input class="sel" style="flex:1;min-width:160px" placeholder="Rechercher…" value="${esc(icpQ)}" oninput="icpQ=this.value;icpListe()"></div>
-    <div class="overflow-x-auto" style="max-height:70vh"><table class="ftbl icp-t"><thead><tr><th>Équipe</th><th>Nom</th><th>Date</th><th class="num">Cardio</th><th class="num">RDCPO</th><th>Évaluateurs</th><th>État</th><th>GEEF</th></tr></thead><tbody id="icp-tb"></tbody></table></div></div>`;
+    <div class="overflow-x-auto" style="max-height:70vh"><table class="ftbl icp-t"><thead><tr><th>Équipe</th><th>Nom</th><th>Date</th><th class="num">Cardio</th><th class="num">RDCPO</th><th>Évaluateurs</th><th>État</th><th>Plan / re-test</th><th>GEEF</th></tr></thead><tbody id="icp-tb"></tbody></table></div></div>`;
   $('icp-corps').innerHTML = h; icpListe();
 }
+function icpNouvelleAnnee(){
+  const ans = icpAnnees(), def = Math.max(...ans) + 1, r = prompt('Année de tests à créer :', def); if (r == null) return;
+  const y = parseInt(r, 10); if (!(y >= 2020 && y <= 2100)) return showToast('Année invalide');
+  if (ans.includes(y)) { icpAnSel = icpStatAn = y; renderIcp(); return showToast('L’année ' + y + ' existe déjà'); }
+  if (isAdminU()) { const c = Object.assign({}, ICP_DEF, data.icp || {}); c.annees = [...new Set((c.annees || []).concat(y))].sort(); data.icp = c; icpSauver(); }
+  else icpAnLoc.push(y);
+  icpAnSel = icpStatAn = y; showToast('Année ' + y + ' créée'); renderIcp();
+}
+// ---- état final (re-test du plan d'accompagnement s'il existe) ----
+const ICP_NV = ['insuf', 'nv', 'inapte'];
+function icpRetest(r){ const t = r && r.plan && r.plan.rt; return t && ((t.car != null && t.car !== '') || t.rd) ? {cardio: t.car, rdcpo: t.rd} : null; }
+function icpEtatFinal(r){ if (!r) return ''; const t = icpRetest(r); return t ? icpEtatAuto(t) : icpEtat(r); }
+function icpNonValide(r){ return !!r && ICP_NV.includes(icpEtatFinal(r)); }
+function icpRdvRetard(r){ return !!(r && r.plan && r.plan.rdv && !icpRetest(r) && r.plan.rdv < todayISO()); }
 function icpListe(){
   const peut = icpSaisisseur(), q = icpQ.trim().toLowerCase();
   let L = icpAgents().map(a => ({a, r: icpRec(a.id, icpAnSel)}));
   if (icpEqF) L = L.filter(x => icpEq(x.a) === icpEqF); if (q) L = L.filter(x => agentName(x.a).toLowerCase().includes(q));
-  L.sort((x, y) => icpEq(x.a).localeCompare(icpEq(y.a), 'fr', {numeric: true}) || agentName(x.a).localeCompare(agentName(y.a), 'fr'));
-  $('icp-cpt').textContent = `${L.filter(x => x.r).length} saisi(s) sur ${L.length}`;
-  $('icp-tb').innerHTML = L.map(({a, r}) => `<tr class="${r ? '' : 'vide'} ${peut ? 'clic' : ''}" ${peut ? `onclick="icpEditer(${a.id})"` : ''}><td class="whitespace-nowrap">${esc(icpEq(a))}</td><td class="font-medium whitespace-nowrap">${esc(agentName(a))}</td><td>${r ? esc(fmtIcpDate(r.date)) : ''}</td><td class="num">${r && r.cardio != null && r.cardio !== '' ? esc(icpCar(r.cardio)) : ''}</td><td class="num">${r ? esc(icpFmt(icpSec(r.rdcpo)) || r.rdcpo || '') : ''}</td>
-    <td class="text-sm">${r ? esc([r.ev1, r.ev2].filter(Boolean).join(', ')) : ''}</td><td>${r ? icpBadge(icpEtat(r)) : icpBadge('')}</td><td class="text-center">${r ? (r.geef ? '✓' : '<span class="text-ink-300">—</span>') : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="text-ink-500">Aucun agent.</td></tr>';
+  const fe = {nv: x => icpNonValide(x.r), plan: x => !!(x.r && x.r.plan), valide: x => icpEtatFinal(x.r) === 'valide', apasser: x => !x.r, bd: x => ['blesse', 'dispense'].includes(icpEtatFinal(x.r))}[icpEtF];
+  if (fe) L = L.filter(fe);
+  L.sort((x, y) => (icpNonValide(y.r) - icpNonValide(x.r)) || icpEq(x.a).localeCompare(icpEq(y.a), 'fr', {numeric: true}) || agentName(x.a).localeCompare(agentName(y.a), 'fr'));
+  const nNv = icpAgents().filter(a => icpNonValide(icpRec(a.id, icpAnSel))).length;
+  $('icp-cpt').innerHTML = `${L.filter(x => x.r).length} saisi(s) sur ${L.length}` + (nNv ? ` · <b class="icp-clig" style="color:#d2352b">${nNv} non validé(s) à accompagner</b>` : '');
+  const encours = icpAnSel === new Date().getFullYear();
+  $('icp-tb').innerHTML = L.map(({a, r}) => `<tr class="${r ? '' : 'vide'} ${peut ? 'clic' : ''} ${encours && icpNonValide(r) ? 'icp-nv' : ''}" ${peut ? `onclick="icpEditer(${a.id})"` : ''}><td class="whitespace-nowrap">${esc(icpEq(a))}</td><td class="font-medium whitespace-nowrap">${esc(agentName(a))}</td><td>${r ? esc(fmtIcpDate(r.date)) : ''}</td><td class="num">${r && r.cardio != null && r.cardio !== '' ? esc(icpCar(r.cardio)) : ''}</td><td class="num">${r ? esc(icpFmt(icpSec(r.rdcpo)) || r.rdcpo || '') : ''}</td>
+    <td class="text-sm">${r ? esc([r.ev1, r.ev2].filter(Boolean).join(', ')) : ''}</td><td>${r ? icpBadge(icpEtat(r)) : icpBadge('')}${icpRetest(r) ? ' → ' + icpBadge(icpEtatFinal(r)) : ''}</td><td>${icpPlanCell(r)}</td><td class="text-center">${r ? (r.geef ? '✓' : '<span class="text-ink-300">—</span>') : ''}</td></tr>`).join('') || '<tr><td colspan="9" class="text-ink-500">Aucun agent.</td></tr>';
 }
 function icpEditer(id){ const s = $('icp-ag'); if (!s) return; s.value = String(id); icpCharger(); window.scrollTo({top: 0, behavior: 'smooth'}); }
 function icpLire(){ return {date: $('icp-date').value, cardio: $('icp-car').value === '' ? null : +$('icp-car').value, rdcpo: $('icp-rd').value.trim(), statut: $('icp-st').value, etat: $('icp-et').value, ev1: $('icp-ev1').value, ev2: $('icp-ev2').value, geef: $('icp-geef').checked, rq: $('icp-rq').value.trim()}; }
@@ -6137,7 +6168,7 @@ function icpCharger(){
   $('icp-sup').classList.toggle('hidden', !r);
   const p = id ? icpRec(id, icpAnSel - 1) : null;
   $('icp-prec').innerHTML = p ? `${icpAnSel - 1} : ${esc(icpCar(p.cardio))} · ${esc(icpFmt(icpSec(p.rdcpo)) || p.rdcpo || '–')} · ${icpBadge(icpEtat(p))}` : '';
-  icpApercu(); if (id) $('icp-car').focus();
+  icpApercu(); icpPlanRendre(id); if (id) $('icp-car').focus();
 }
 function icpEnregistrer(){
   const id = +$('icp-ag').value; if (!id) return showToast('Choisissez un agent');
@@ -6147,11 +6178,59 @@ function icpEnregistrer(){
   if (r.rdcpo && icpSec(r.rdcpo) != null) r.rdcpo = icpFmt(icpSec(r.rdcpo));
   const o = {}; Object.keys(r).forEach(k => { if (r[k] !== '' && r[k] != null && r[k] !== false) o[k] = r[k]; });
   const m = vraiMoi(); o.par = m ? m.id : null; o.t = Date.now();
+  const anc = icpRec(id, icpAnSel); if (anc && anc.plan) o.plan = anc.plan;
   data.icpr[id + ':' + icpAnSel] = o; icpSauver();
   showToast(agentName(agentById(id)) + ' : ' + ((ICP_ETATS[icpEtat(o)] || ['enregistré'])[0]).toLowerCase());
   icpSaisie();
 }
 function icpSupprimer(){ const id = +$('icp-ag').value; if (!id || !confirm('Supprimer le résultat ' + icpAnSel + ' de ' + agentName(agentById(id)) + ' ?')) return; delete data.icpr[id + ':' + icpAnSel]; icpSauver(); showToast('Résultat supprimé'); icpSaisie(); }
+// ==================== PLAN D'ACCOMPAGNEMENT ====================
+const ICP_PROG = ['Endurance fondamentale (2 séances / semaine)', 'Fractionné / travail de VMA', 'Renforcement musculaire', 'Gainage et proprioception', 'Entraînement sur le parcours RDCPO', 'Séances encadrées par un EAP', 'Suivi SSSM / médecin', 'Hygiène de vie (sommeil, alimentation)'];
+function icpPlanCell(r){
+  if (!r || !r.plan) return icpNonValide(r) ? '<span class="icp-rdv retard icp-clig">À créer</span>' : '<span class="text-ink-300">—</span>';
+  const t = icpRetest(r);
+  if (t) return `<span class="icp-rdv">Re-test ${esc(fmtIcpDate(r.plan.rt.d || ''))}</span>`;
+  return r.plan.rdv ? `<span class="icp-rdv ${icpRdvRetard(r) ? 'retard icp-clig' : ''}">📋 RDV ${esc(fmtIcpDate(r.plan.rdv))}</span>` : '<span class="icp-rdv">📋 Plan</span>';
+}
+function icpPlusMois(iso, m){ const d = new Date((iso || todayISO()) + 'T12:00:00'); d.setMonth(d.getMonth() + m); return d.toISOString().slice(0, 10); }
+function icpPlanRendre(id){
+  const box = $('icp-plan-box'); if (!box) return;
+  const r = id ? icpRec(id, icpAnSel) : null;
+  if (!r || (!icpNonValide(r) && !(r && r.plan))) { box.innerHTML = ''; return; }
+  const P = r.plan || {}, a = agentById(id), rt = P.rt || {}, ref = icpAgents().filter(x => icpEap1(x.id) || x.isAdmin || (icpCfg().saisisseurs || []).includes(x.id));
+  const prog = P.prog || [], t = icpRetest(r);
+  box.innerHTML = `<div class="card p-5 space-y-4 icp-plan mt-5"><div class="flex flex-wrap gap-3 items-center"><h3 class="font-semibold text-lg flex-1">📋 Plan d’accompagnement — ${esc(agentName(a))}</h3>${icpBadge(icpEtat(r))}${t ? ' → re-test : ' + icpBadge(icpEtatFinal(r)) : ''}</div>
+    <div><b class="text-sm">Programme de perfectionnement</b><div class="icp-prog mt-2">${ICP_PROG.map((l, i) => `<label><input type="checkbox" data-pg="${i}" ${prog.includes(i) ? 'checked' : ''}>${esc(l)}</label>`).join('')}</div></div>
+    <div class="icp-f"><label class="l2">Détail du programme<input id="icp-pl-det" class="sel" maxlength="240" placeholder="ex. 3 sorties de 40 min / semaine, 2 × 10 min de gainage…" value="${esc(P.det || '')}"></label>
+      <label class="l2">Objectif<input id="icp-pl-obj" class="sel" maxlength="100" placeholder="ex. palier 6 et RDCPO sous 6:00" value="${esc(P.obj || '')}"></label>
+      <label>Référent<select id="icp-pl-ref" class="sel"><option value="">—</option>${ref.map(x => `<option value="${x.id}" ${+P.ref === x.id ? 'selected' : ''}>${esc(agentName(x))}</option>`).join('')}</select></label>
+      <label>Délai avant re-test<select id="icp-pl-del" class="sel" onchange="if(this.value)$('icp-pl-rdv').value=icpPlusMois(todayISO(), +this.value)"><option value="">—</option>${[1, 2, 3, 4, 6].map(m => `<option value="${m}" ${+P.del === m ? 'selected' : ''}>${m} mois</option>`).join('')}</select></label>
+      <label>RDV de re-test<input id="icp-pl-rdv" type="date" class="sel" value="${esc(P.rdv || '')}"></label></div>
+    <div class="rm-sec" style="border-color:#e5e7eb"><h4 style="font-size:15px">Résultat du re-test (progression)</h4><div class="icp-f" style="padding:12px">
+      <label>Date du re-test<input id="icp-rt-d" type="date" class="sel" value="${esc(rt.d || '')}"></label>
+      <label>Cardio — Luc Léger<select id="icp-rt-car" class="sel"><option value="">—</option>${ICP_PALIERS.slice().reverse().map(v => `<option value="${v}" ${rt.car != null && rt.car !== '' && +rt.car === v ? 'selected' : ''}>${icpCar(v, true)}</option>`).join('')}</select></label>
+      <label>RDCPO (mm:ss)<input id="icp-rt-rd" class="sel" placeholder="ex. 5:20" value="${esc(rt.rd || '')}"></label>
+      <div class="text-sm" style="align-self:end;padding-bottom:8px">${t ? icpProgression(r) : '<span class="text-ink-500">Saisissez le re-test pour voir la progression.</span>'}</div></div></div>
+    <div class="flex flex-wrap gap-2 justify-end">${r.plan ? '<button class="btn btn-light" onclick="icpPlanSuppr(' + id + ')">Supprimer le plan</button>' : ''}<button class="btn btn-red" onclick="icpPlanSauver(${id})">Enregistrer le plan</button></div></div>`;
+}
+function icpProgression(r){
+  const t = icpRetest(r); if (!t) return ''; const out = [];
+  if (t.cardio != null && t.cardio !== '' && r.cardio != null && r.cardio !== '') { const d = +t.cardio - +r.cardio; out.push(`cardio ${icpCar(r.cardio)} → ${icpCar(t.cardio)} <b style="color:${d >= 0 ? '#146c34' : '#a3221b'}">(${d >= 0 ? '+' : '−'}${(() => { const a = Math.abs(d), q = Math.floor(a), sec = Math.round((a - q) * 60); return ((q ? q + ' palier' + (q > 1 ? 's' : '') : '') + (sec ? (q ? ' ' : '') + sec + ' s' : '')) || '0'; })()})</b>`); }
+  const s0 = icpSec(r.rdcpo), s1 = icpSec(t.rdcpo); if (s0 != null && s1 != null) { const d = s1 - s0; out.push(`RDCPO ${icpFmt(s0)} → ${icpFmt(s1)} <b style="color:${d <= 0 ? '#146c34' : '#a3221b'}">(${d <= 0 ? '−' : '+'}${icpFmt(Math.abs(d))})</b>`); }
+  return out.join(' · ') || 'Re-test saisi';
+}
+function icpPlanSauver(id){
+  const k = id + ':' + icpAnSel, r = data.icpr[k]; if (!r) return showToast('Enregistrez d’abord le résultat du test');
+  const rd = $('icp-rt-rd').value.trim(), car = $('icp-rt-car').value;
+  const P = {prog: [...document.querySelectorAll('#icp-plan-box [data-pg]')].filter(x => x.checked).map(x => +x.dataset.pg), det: $('icp-pl-det').value.trim(), obj: $('icp-pl-obj').value.trim(),
+    ref: +$('icp-pl-ref').value || undefined, del: +$('icp-pl-del').value || undefined, rdv: $('icp-pl-rdv').value || undefined, par: (vraiMoi() || {}).id, t: Date.now()};
+  if (rd || car !== '' || $('icp-rt-d').value) P.rt = {d: $('icp-rt-d').value || todayISO(), car: car === '' ? null : +car, rd: rd && icpSec(rd) != null ? icpFmt(icpSec(rd)) : rd};
+  Object.keys(P).forEach(x => { if (P[x] === undefined || P[x] === '' || (Array.isArray(P[x]) && !P[x].length)) delete P[x]; });
+  const n = Object.assign({}, r, {plan: P}); if (JSON.stringify(n).length > 1450) return showToast('Plan trop long : raccourcissez le détail ou l’objectif');
+  data.icpr[k] = n; icpSauver(); showToast('Plan d’accompagnement enregistré' + (P.rt ? ' — re-test : ' + ((ICP_ETATS[icpEtatFinal(n)] || ['?'])[0]).toLowerCase() : ''));
+  icpListe(); icpPlanRendre(id);
+}
+function icpPlanSuppr(id){ const k = id + ':' + icpAnSel, r = data.icpr[k]; if (!r || !confirm('Supprimer le plan d’accompagnement ?')) return; const n = Object.assign({}, r); delete n.plan; data.icpr[k] = n; icpSauver(); icpListe(); icpPlanRendre(id); }
 // import depuis un tableau (lignes : EQUIPE, NOM, DATE, CARDIO, RDCPO, EVALUATEUR, EVALUATEUR, ETAT, SAISIE GEEF)
 function icpNorm(t){ return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]+/g, ' ').trim(); }
 function icpImporterLignes(rows, anDef){
