@@ -7075,7 +7075,10 @@ const NAUT_DEF = {
     {f: '156.300', n: 'Canal 06', d: 'Coordination navires / aéronefs SAR', c: 'bleu'},
     {f: '156.375', n: 'Canal 67', d: 'Dégagement CROSS / SNSM', c: 'bleu'},
     {f: '156.625', n: 'Canal 72', d: 'Inter-navires', c: 'vert'},
-    {f: '', n: 'Fréquence opérationnelle', d: 'À compléter (ANTARES / CODIS)', c: 'orange'}],
+    {t: 'GRP', f: '', n: 'GRP CODIS 1', d: 'Fréquence numérique (ANTARES) – à compléter', c: 'orange'},
+    {t: 'GRP', f: '', n: 'GRP CODIS 2', d: 'Fréquence numérique (ANTARES) – à compléter', c: 'orange'},
+    {t: 'DIR', f: '', n: 'DIR 1', d: 'Fréquence numérique directe – à compléter', c: 'violet'},
+    {t: 'DIR', f: '', n: 'DIR 2', d: 'Fréquence numérique directe – à compléter', c: 'violet'}],
   proc: ['Reconnaissance : localiser la victime ou l’embarcation, prendre un repère fixe sur la berge.',
     'Sécurité des intervenants : gilet de sauvetage pour tous, travail en binôme, ligne de vie si nécessaire.',
     'Informer le CODIS et, si besoin, le CROSS sur le canal 16.',
@@ -7092,16 +7095,23 @@ const NAUT_DEF = {
     {n: 'Pollution des eaux', d: 'Nature et étendue du produit, source ; barrages flottants, informer les autorités.'},
     {n: 'Animal en difficulté dans l’eau', d: 'Sécurité des intervenants avant tout ; moyens de capture adaptés.'}]};
 let nautEd = null;
-function nautCfg(){ const c = menusCfg().nautique; return JSON.parse(JSON.stringify(c && c.freq ? c : NAUT_DEF)); }
-function nautCopier(i){ const f = nautCfg().freq[i]; if (!f || !f.f) return; const t = f.f + ' MHz'; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => showToast(t + ' copié'), () => showToast(t)); }
+const NAUT_TYPES = {vhf: 'VHF (MHz)', GRP: 'GRP – numérique', DIR: 'DIR – numérique'};
+function nautCfg(){
+  const c = JSON.parse(JSON.stringify(menusCfg().nautique && menusCfg().nautique.freq ? menusCfg().nautique : NAUT_DEF));
+  if (!c.freq.some(x => x.t === 'GRP' || x.t === 'DIR')) { c.freq = c.freq.filter(x => x.f || x.n !== 'Fréquence opérationnelle').concat(NAUT_DEF.freq.filter(x => x.t)); }   // ajoute les fréquences numériques CODIS
+  return c;
+}
+const nautAff = x => x.t === 'GRP' || x.t === 'DIR' ? x.t + ' ' + (x.f || '…') : (x.f || '—');
+function nautCopier(i){ const f = nautCfg().freq[i]; if (!f || !f.f) return; const t = f.t === 'GRP' || f.t === 'DIR' ? f.t + ' ' + f.f : f.f + ' MHz'; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => showToast(t + ' copié'), () => showToast(t)); }
 function ouvrirNautique(){
   const c = nautEd || nautCfg(), ed = !!nautEd, adm = isAdminU();
   const tuile = (x, i) => { const col = NAUT_COUL[x.c] || NAUT_COUL.bleu;
-    if (ed) return `<div class="naut-t" style="--c:${col}"><input class="sel naut-big" value="${esc(x.f)}" placeholder="156.800" oninput="nautEd.freq[${i}].f=this.value"><div class="text-xs text-ink-500 -mt-1 mb-1">MHz</div>
+    if (ed) return `<div class="naut-t" style="--c:${col}"><select class="sel mb-1" onchange="nautEd.freq[${i}].t=this.value==='vhf'?undefined:this.value;ouvrirNautique()">${Object.keys(NAUT_TYPES).map(k => `<option value="${k}" ${(x.t || 'vhf') === k ? 'selected' : ''}>${NAUT_TYPES[k]}</option>`).join('')}</select>
+      <div class="flex items-center gap-1">${x.t ? `<b class="naut-big" style="font-weight:500">${x.t}</b>` : ''}<input class="sel naut-big" style="flex:1;min-width:0" value="${esc(x.f)}" placeholder="${x.t ? 'n°' : '156.800'}" oninput="nautEd.freq[${i}].f=this.value"></div><div class="text-xs text-ink-500 mb-1">${x.t ? 'numérique' : 'MHz'}</div>
       <input class="sel" value="${esc(x.n)}" placeholder="Nom (ex. Canal 16)" oninput="nautEd.freq[${i}].n=this.value"><input class="sel mt-1" value="${esc(x.d || '')}" placeholder="Usage" oninput="nautEd.freq[${i}].d=this.value">
       <div class="flex gap-1 mt-2 items-center"><select class="sel" style="flex:1" onchange="nautEd.freq[${i}].c=this.value;ouvrirNautique()">${Object.keys(NAUT_COUL).map(k => `<option ${k === x.c ? 'selected' : ''}>${k}</option>`).join('')}</select>
         <button class="btn btn-light" style="padding:4px 8px" title="Avant" onclick="nautBouge('freq',${i},-1)">←</button><button class="btn btn-light" style="padding:4px 8px" title="Après" onclick="nautBouge('freq',${i},1)">→</button><button class="btn btn-light" style="padding:4px 8px;color:#b91c1c" title="Supprimer" onclick="nautEd.freq.splice(${i},1);ouvrirNautique()">✕</button></div></div>`;
-    return `<button class="naut-t" style="--c:${col}" onclick="nautCopier(${i})" title="Cliquer pour copier la fréquence"><div class="naut-f">${x.f ? esc(x.f) : '—'}</div><div class="text-xs text-ink-500">MHz</div><div class="naut-n">${esc(x.n)}</div>${x.d ? `<div class="text-xs text-ink-500 mt-1">${esc(x.d)}</div>` : ''}</button>`; };
+    return `<button class="naut-t" style="--c:${col}" onclick="nautCopier(${i})" title="Cliquer pour copier la fréquence"><div class="naut-f">${esc(nautAff(x))}</div><div class="text-xs text-ink-500">${x.t ? 'numérique' : 'MHz'}</div><div class="naut-n">${esc(x.n)}</div>${x.d ? `<div class="text-xs text-ink-500 mt-1">${esc(x.d)}</div>` : ''}</button>`; };
   let h = enteteOutil('Nautique', 'o_nau', 'Fréquences radio, procédure et types d’intervention en milieu aquatique.');
   h += `<div class="card p-4 flex flex-wrap gap-2 items-center"><span class="text-sm text-ink-500 flex-1">${ed ? 'Mode modification : changez les fréquences, la procédure et les types, puis enregistrez.' : 'Touchez un carré pour copier sa fréquence.'}</span>
     ${adm ? (ed ? `<button class="btn btn-light" onclick="nautEd=null;ouvrirNautique()">Annuler</button>${menusCfg().nautique ? '<button class="btn btn-light" onclick="nautDefaut()">Valeurs par défaut</button>' : ''}<button class="btn btn-red" onclick="nautSauver()">Enregistrer</button>` : '<button class="btn btn-light" onclick="nautEd=nautCfg();ouvrirNautique()">✏️ Modifier</button>') : ''}</div>`;
@@ -7118,7 +7128,7 @@ function ouvrirNautique(){
 function nautBouge(k, i, d){ const L = nautEd[k], j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; ouvrirNautique(); }
 function nautSauver(){
   if (!isAdminU() || !nautEd) return;
-  const c = {freq: nautEd.freq.filter(x => x.f || x.n).map(x => ({f: String(x.f).trim().replace(',', '.'), n: String(x.n).trim(), d: String(x.d || '').trim(), c: x.c || 'bleu'})),
+  const c = {freq: nautEd.freq.filter(x => x.f || x.n).map(x => Object.assign(x.t ? {t: x.t} : {}, {f: x.t ? String(x.f).trim() : String(x.f).trim().replace(',', '.'), n: String(x.n).trim(), d: String(x.d || '').trim(), c: x.c || 'bleu'})),
     proc: nautEd.proc.filter(Boolean), types: nautEd.types.filter(x => x.n && x.n.trim()).map(x => ({n: x.n.trim(), d: String(x.d || '').trim()}))};
   data.menus = data.menus || {labels: {}, vis: {}, custom: []}; data.menus.nautique = c; saveData(); nautEd = null; showToast('Outil nautique enregistré pour tout le centre'); ouvrirNautique();
 }
