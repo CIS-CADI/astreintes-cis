@@ -6898,6 +6898,164 @@ function renderAri(){
 const _showView49 = showView;
 showView = function(name){ _showView49(name); if (name === 'ari') renderAri(); };
 
+// ==================== ICP : STATISTIQUES AVANCÉES (graphiques, indicateurs techniques, fiche individuelle) ====================
+const ICP_COUL = {valide: '#2e9e5b', insuf: '#e3a21a', nv: '#d2352b', inapte: '#111111', blesse: '#6f8fd0', dispense: '#9fb4de', '': '#c9ced8'};
+const ICP_LIB = {valide: 'Validés', insuf: 'Insuffisants', nv: 'Non validés', inapte: 'Inaptes', blesse: 'Blessés', dispense: 'Dispensés', '': 'À passer'};
+let icpStOng = 'caserne', icpStAg = null;
+// --- outils statistiques ---
+const icpMoy = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
+function icpQuant(a, q){ if (!a.length) return null; const b = a.slice().sort((x, y) => x - y), p = (b.length - 1) * q, i = Math.floor(p); return b[i] + (b[Math.min(i + 1, b.length - 1)] - b[i]) * (p - i); }
+function icpEcart(a){ if (a.length < 2) return null; const m = icpMoy(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1)); }
+function icpPearson(p){ if (p.length < 3) return null; const mx = icpMoy(p.map(x => x[0])), my = icpMoy(p.map(x => x[1])); let a = 0, b = 0, c = 0; p.forEach(([x, y]) => { a += (x - mx) * (y - my); b += (x - mx) ** 2; c += (y - my) ** 2; }); return b && c ? a / Math.sqrt(b * c) : null; }
+function icpDonnees(an){   // une ligne par agent actif : résultat, temps, palier, état
+  return icpAgents().map(a => { const r = icpRec(a.id, an), ext = r && r.statut === 'externe';
+    return {a, r, e: r ? icpEtat(r) : '', s: r && !ext ? icpSec(r.rdcpo) : null, p: r && !ext && r.cardio != null && r.cardio !== '' ? +r.cardio : null, eq: icpEq(a)}; });
+}
+const icpF1 = v => v == null ? '–' : (Math.round(v * 10) / 10).toString().replace('.', ',');
+// --- graphiques SVG ---
+function icpDonut(seg, centre, sous){
+  const R = 62, C = 2 * Math.PI * R, tot = seg.reduce((s, x) => s + x.v, 0) || 1; let acc = 0;
+  const arcs = seg.filter(x => x.v).map(x => { const l = x.v / tot * C, o = `<circle r="${R}" cx="90" cy="90" fill="none" stroke="${x.c}" stroke-width="26" stroke-dasharray="${l} ${C - l}" stroke-dashoffset="${-acc}" transform="rotate(-90 90 90)"><title>${esc(x.l)} : ${x.v} (${Math.round(x.v / tot * 100)} %)</title></circle>`; acc += l; return o; }).join('');
+  return `<div class="flex flex-wrap gap-5 items-center"><svg viewBox="0 0 180 180" width="180" height="180">${arcs}<text x="90" y="88" text-anchor="middle" font-family="Oswald,sans-serif" font-size="30" fill="var(--ink)">${centre}</text><text x="90" y="110" text-anchor="middle" font-size="11" fill="#6b7387">${sous}</text></svg>
+    <div class="space-y-1 text-sm">${seg.map(x => `<div class="flex items-center gap-2"><i style="width:12px;height:12px;border-radius:3px;background:${x.c};display:inline-block"></i><span style="min-width:96px">${esc(x.l)}</span><b>${x.v}</b><span class="text-ink-500">${Math.round(x.v / tot * 100)} %</span></div>`).join('')}</div></div>`;
+}
+function icpHistoRdcpo(D, c){
+  const max = icpSec(c.rdcpoMax), v = D.map(x => x.s).filter(x => x != null); if (!v.length) return '<p class="text-sm text-ink-500">Aucun temps RDCPO.</p>';
+  const lo = Math.floor(Math.min(...v, max - 60) / 30) * 30, hi = Math.ceil(Math.max(...v, max + 30) / 30) * 30, bins = [];
+  for (let t = lo; t < hi; t += 30) bins.push({t, n: v.filter(x => x >= t && x < t + 30).length, nom: D.filter(x => x.s != null && x.s >= t && x.s < t + 30).map(x => agentName(x.a))});
+  if (v.some(x => x >= hi)) bins.push({t: hi, n: v.filter(x => x >= hi).length, nom: []});
+  const W = 1000, H = 300, pl = 34, pb = 40, pt = 48, bw = (W - pl - 10) / bins.length, nm = Math.max(...bins.map(b => b.n), 1), y = n => H - pb - n / nm * (H - pb - pt);
+  const xT = t => pl + (t - lo) / 30 * bw, m = icpMoy(v), med = icpQuant(v, .5);
+  let g = `<line x1="${pl}" y1="${H - pb}" x2="${W - 10}" y2="${H - pb}" stroke="#cfd4dc"/>`;
+  for (let i = 0; i <= nm; i += Math.max(1, Math.ceil(nm / 4))) g += `<line x1="${pl}" x2="${W - 10}" y1="${y(i)}" y2="${y(i)}" stroke="#eef0f3"/><text x="${pl - 6}" y="${y(i) + 4}" text-anchor="end" font-size="10" fill="#8a92a6">${i}</text>`;
+  bins.forEach((b, i) => { const x = pl + i * bw, col = b.t + 30 <= max ? (b.t + 30 <= max - 60 ? '#1f7a45' : '#2e9e5b') : b.t < max ? '#e3a21a' : '#d2352b';
+    g += `<rect x="${x + 3}" y="${y(b.n)}" width="${bw - 6}" height="${H - pb - y(b.n)}" rx="4" fill="${col}"><title>${icpFmt(b.t)} – ${icpFmt(b.t + 29)} : ${b.n} agent(s)${b.nom.length ? '\n' + b.nom.join(', ') : ''}</title></rect>`;
+    if (b.n) g += `<text x="${x + bw / 2}" y="${y(b.n) - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${b.n}</text>`;
+    g += `<text x="${x + bw / 2}" y="${H - pb + 14}" text-anchor="middle" font-size="10" fill="#6b7387">${icpFmt(b.t)}</text>`; });
+  const ln = (t, col, lab, dy, gauche) => `<line x1="${xT(t)}" x2="${xT(t)}" y1="${8 + dy}" y2="${H - pb}" stroke="${col}" stroke-width="2" stroke-dasharray="5 4"/><text x="${xT(t) + (gauche ? -5 : 5)}" y="${18 + dy}" text-anchor="${gauche ? 'end' : 'start'}" font-size="12" font-weight="700" fill="${col}" paint-order="stroke" stroke="#fff" stroke-width="3">${lab}</text>`;
+  g += ln(max, '#d2352b', 'Seuil ' + icpFmt(max), 0, true) + ln(m, '#1d4ed8', 'Moyenne ' + icpFmt(m), 0, m >= med) + ln(med, '#7c3aed', 'Médiane ' + icpFmt(med), 16, med < m);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}<text x="${(W + pl) / 2}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="#6b7387">Temps RDCPO (tranches de 30 s)</text></svg>`;
+}
+function icpBarresPaliers(D, c){
+  const v = D.map(x => x.p).filter(x => x != null); if (!v.length) return '<p class="text-sm text-ink-500">Aucun palier saisi.</p>';
+  const cats = ICP_PALIERS.filter(p => v.includes(p)), W = 480, H = 240, pl = 20, pb = 36, pt = 16, bw = (W - pl - 10) / cats.length, nm = Math.max(...cats.map(p => v.filter(x => x === p).length)), y = n => H - pb - n / nm * (H - pb - pt);
+  let g = `<line x1="${pl}" y1="${H - pb}" x2="${W - 10}" y2="${H - pb}" stroke="#cfd4dc"/>`;
+  cats.forEach((p, i) => { const n = v.filter(x => x === p).length, x = pl + i * bw, col = p >= c.cardioMin ? '#2e9e5b' : p < 1 ? '#111' : p < c.cardioNv ? '#d2352b' : '#e3a21a';
+    g += `<rect x="${x + 4}" y="${y(n)}" width="${bw - 8}" height="${H - pb - y(n)}" rx="4" fill="${col}"><title>${icpCar(p)} : ${n} agent(s)</title></rect><text x="${x + bw / 2}" y="${y(n) - 4}" text-anchor="middle" font-size="11" font-weight="700">${n}</text><text x="${x + bw / 2}" y="${H - pb + 14}" text-anchor="middle" font-size="10" fill="#6b7387">${icpCar(p)}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}<text x="${(W + pl) / 2}" y="${H - 4}" text-anchor="middle" font-size="10.5" fill="#6b7387">Palier Luc Léger atteint</text></svg>`;
+}
+function icpNuage(D, c, focus){
+  const P = D.filter(x => x.s != null && x.p != null); if (P.length < 2) return '<p class="text-sm text-ink-500">Pas assez de résultats complets (cardio + RDCPO).</p>';
+  const max = icpSec(c.rdcpoMax), W = 1000, H = 380, pl = 56, pb = 40, pt = 16, pr = 16, sMin = Math.min(...P.map(x => x.s), max) - 15, sMax = Math.max(...P.map(x => x.s), max) + 15;
+  const X = p => pl + p / 6.25 * (W - pl - pr), Y = s => pt + (s - sMin) / (sMax - sMin) * (H - pt - pb);
+  let g = `<rect x="${X(c.cardioMin)}" y="${pt}" width="${W - pr - X(c.cardioMin)}" height="${Y(max) - pt}" fill="#e3f5e9" opacity=".7"/><text x="${W - pr - 6}" y="${pt + 14}" text-anchor="end" font-size="10.5" font-weight="700" fill="#146c34">Zone validée</text>`;
+  for (let p = 0; p <= 6; p++) g += `<line x1="${X(p)}" x2="${X(p)}" y1="${pt}" y2="${H - pb}" stroke="#eef0f3"/><text x="${X(p)}" y="${H - pb + 14}" text-anchor="middle" font-size="10" fill="#6b7387">P${p}</text>`;
+  for (let s = Math.ceil(sMin / 30) * 30; s <= sMax; s += 30) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(s)}" y2="${Y(s)}" stroke="#eef0f3"/><text x="${pl - 6}" y="${Y(s) + 4}" text-anchor="end" font-size="10" fill="#6b7387">${icpFmt(s)}</text>`;
+  g += `<line x1="${X(c.cardioMin)}" x2="${X(c.cardioMin)}" y1="${pt}" y2="${H - pb}" stroke="#d2352b" stroke-dasharray="5 4"/><line x1="${pl}" x2="${W - pr}" y1="${Y(max)}" y2="${Y(max)}" stroke="#d2352b" stroke-dasharray="5 4"/>`;
+  const vu = {}; P.forEach(x => { const k = x.p + ':' + x.s, n = vu[k] = (vu[k] || 0) + 1, dx = (n - 1) * 5, f = focus && x.a.id === focus;
+    g += `<circle cx="${X(x.p) + dx}" cy="${Y(x.s)}" r="${f ? 8 : 5.5}" fill="${ICP_COUL[x.e] || '#888'}" stroke="${f ? '#1d4ed8' : '#fff'}" stroke-width="${f ? 3 : 1.5}" opacity=".9"><title>${esc(agentName(x.a))} — ${icpCar(x.p)}, ${icpFmt(x.s)} (${ICP_LIB[x.e] || ''})</title></circle>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}<text x="${(W + pl) / 2}" y="${H - 4}" text-anchor="middle" font-size="10.5" fill="#6b7387">Palier cardio →</text><text x="12" y="${(H - pb + pt) / 2}" font-size="10.5" fill="#6b7387" transform="rotate(-90 12 ${(H - pb + pt) / 2})" text-anchor="middle">RDCPO (plus haut = plus rapide)</text></svg>`;
+}
+function icpEmpile(G){   // barres empilées par équipe (en % de l'effectif)
+  const ord = ['valide', 'insuf', 'nv', 'inapte', 'blesse', 'dispense', ''];
+  return Object.keys(G).sort((x, y) => x.localeCompare(y, 'fr', {numeric: true})).map(g => { const A = G[g], n = A.length;
+    return `<div class="flex items-center gap-3 mb-2"><span class="text-sm font-semibold" style="width:110px">${esc(g)}</span><div class="icp-bar" style="height:22px;flex:1">${ord.map(e => { const k = A.filter(x => x.e === e).length;
+      return k ? `<i style="width:${k / n * 100}%;background:${ICP_COUL[e]};display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;font-style:normal" title="${ICP_LIB[e]} : ${k}">${k / n >= .08 ? k : ''}</i>` : ''; }).join('')}</div><span class="text-sm" style="width:52px;text-align:right"><b>${icpPct(A.filter(x => x.e === 'valide').length, n)} %</b></span></div>`; }).join('');
+}
+function icpEvolution(c){
+  const ans = icpAnnees().slice().sort(); if (ans.length < 2) return '<p class="text-sm text-ink-500">L’évolution s’affichera dès qu’il y aura au moins deux années de résultats.</p>';
+  const T = ans.map(y => { const S = icpStatsAn(y); return {y, p: icpPct(S.valide, S.eff), m: S.moy}; }), W = 480, H = 240, pl = 40, pr = 50, pb = 32, pt = 20, bw = (W - pl - pr) / T.length;
+  const ms = T.map(t => t.m).filter(v => v != null), mMin = Math.min(...ms, Infinity) - 20, mMax = Math.max(...ms, -Infinity) + 20, yP = p => H - pb - p / 100 * (H - pb - pt), yM = m => pt + (mMax - m) / Math.max(1, mMax - mMin) * (H - pb - pt);
+  let g = ''; [0, 50, 100].forEach(p => g += `<line x1="${pl}" x2="${W - pr}" y1="${yP(p)}" y2="${yP(p)}" stroke="#eef0f3"/><text x="${pl - 6}" y="${yP(p) + 4}" text-anchor="end" font-size="10" fill="#2e9e5b">${p} %</text>`);
+  T.forEach((t, i) => { const x = pl + i * bw; g += `<rect x="${x + bw * .25}" y="${yP(t.p)}" width="${bw * .5}" height="${H - pb - yP(t.p)}" rx="5" fill="#2e9e5b" opacity=".85"><title>${t.y} : ${t.p} % validés</title></rect><text x="${x + bw / 2}" y="${yP(t.p) - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="#146c34">${t.p} %</text><text x="${x + bw / 2}" y="${H - pb + 15}" text-anchor="middle" font-size="11" fill="#6b7387">${t.y}</text>`; });
+  const pts = T.map((t, i) => t.m != null ? [pl + i * bw + bw / 2, yM(t.m), t.m] : null).filter(Boolean);
+  if (pts.length) g += `<polyline points="${pts.map(p => p[0] + ',' + p[1]).join(' ')}" fill="none" stroke="#d2352b" stroke-width="2.5"/>` + pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#d2352b"/><text x="${p[0] + 8}" y="${p[1] - 6}" font-size="11" font-weight="700" fill="#d2352b">${icpFmt(p[2])}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}</svg><p class="text-xs text-ink-500"><span style="color:#2e9e5b">▮</span> % de validés · <span style="color:#d2352b">●</span> RDCPO moyen</p>`;
+}
+function icpTech(D, c){
+  const s = D.map(x => x.s).filter(v => v != null), p = D.map(x => x.p).filter(v => v != null), max = icpSec(c.rdcpoMax), sd = icpEcart(s), m = icpMoy(s);
+  const r = icpPearson(D.filter(x => x.s != null && x.p != null).map(x => [x.p, x.s]));
+  const lig = (l, v, d) => `<tr><td>${l}</td><td class="num font-semibold">${v}</td><td class="text-xs text-ink-500">${d || ''}</td></tr>`;
+  const T = (lb, a, f) => a.length ? [lig(lb + ' — moyenne', f(icpMoy(a))), lig(lb + ' — médiane', f(icpQuant(a, .5))), lig(lb + ' — écart-type', a.length > 1 ? (lb === 'RDCPO' ? Math.round(icpEcart(a)) + ' s' : icpF1(icpEcart(a)) + ' palier') : '–', 'dispersion autour de la moyenne'),
+    lig(lb + ' — 1er / 3e quartile', f(icpQuant(a, .25)) + ' / ' + f(icpQuant(a, .75)), '50 % des agents entre ces deux valeurs'), lig(lb + ' — minimum / maximum', f(Math.min(...a)) + ' / ' + f(Math.max(...a)))].join('') : '';
+  const marge = s.length ? icpMoy(s.map(v => max - v)) : null, limite = D.filter(x => x.s != null && x.s > max - 30 && x.s <= max), fp = D.filter(x => x.p != null && x.p === c.cardioMin);
+  return `<table class="ftbl icp-t"><thead><tr><th>Indicateur</th><th class="num">Valeur</th><th>Lecture</th></tr></thead><tbody>
+    ${T('RDCPO', s, v => icpFmt(Math.round(v)))}${lig('RDCPO — coefficient de variation', sd != null && m ? Math.round(sd / m * 100) + ' %' : '–', 'homogénéité du groupe (plus bas = plus homogène)')}
+    ${lig('Marge moyenne sous le seuil RDCPO', marge != null ? (marge >= 0 ? '−' : '+') + icpFmt(Math.abs(Math.round(marge))) : '–', 'temps d’avance moyen sur la limite de ' + esc(c.rdcpoMax))}
+    ${T('Cardio', p, v => icpCar(Math.round(v * 4) / 4) + ' (' + icpF1(v) + ')')}
+    ${lig('Corrélation cardio ↔ RDCPO', r != null ? (Math.round(r * 100) / 100).toString().replace('.', ',') : '–', r == null ? '' : (r <= -0.5 ? 'forte : les meilleurs paliers font les meilleurs temps' : r <= -0.2 ? 'modérée' : 'faible : les deux tests mesurent des qualités différentes'))}
+    ${lig('Agents « limites » RDCPO (à moins de 30 s du seuil)', limite.length, limite.map(x => esc(agentName(x.a))).join(', '))}
+    ${lig('Agents au palier minimum exact', fp.length, fp.map(x => esc(agentName(x.a))).join(', '))}</tbody></table>`;
+}
+function icpClassement(D){
+  const L = D.filter(x => x.s != null).sort((a, b) => a.s - b.s); if (!L.length) return '';
+  const med = ['🥇', '🥈', '🥉'], li = (x, i) => `<tr class="clic" onclick="icpStOng='personne';icpStAg=${x.a.id};icpStats()"><td class="num">${med[i] || i + 1}</td><td class="font-medium whitespace-nowrap">${esc(agentName(x.a))}</td><td>${esc(x.eq)}</td><td class="num font-semibold">${icpFmt(x.s)}</td><td class="num">${icpCar(x.p)}</td><td>${icpBadge(x.e)}</td></tr>`;
+  const T = (t, A, off) => `<div class="card overflow-hidden"><div class="card-head"><h3>${t}</h3></div><div class="overflow-x-auto"><table class="ftbl icp-t"><thead><tr><th class="num">#</th><th>Nom</th><th>Équipe</th><th class="num">RDCPO</th><th class="num">Cardio</th><th>État</th></tr></thead><tbody>${A.map((x, i) => li(x, i + off)).join('')}</tbody></table></div></div>`;
+  return `<div class="grid md:grid-cols-2 gap-5">${T('Top 10 RDCPO', L.slice(0, 10), 0)}${T('10 temps les plus longs', L.slice(-10).reverse().map(x => x), 0).replace(/<td class="num">(🥇|🥈|🥉|\d+)<\/td>/g, '<td class="num">·</td>')}</div>`;
+}
+function icpGraphiques(an){
+  const c = icpCfg(), D = icpDonnees(an), G = {}; D.forEach(x => (G[x.eq] = G[x.eq] || []).push(x));
+  const seg = ['valide', 'insuf', 'nv', 'inapte', 'blesse', 'dispense', ''].map(e => ({l: ICP_LIB[e], c: ICP_COUL[e], v: D.filter(x => x.e === e).length}));
+  const card = (t, h, sub) => `<div class="card p-5"><h3 class="font-semibold mb-1">${t}</h3>${sub ? `<p class="text-xs text-ink-500 mb-3">${sub}</p>` : ''}${h}</div>`;
+  return `<div class="grid md:grid-cols-2 gap-5">${card('Répartition des résultats ' + an, icpDonut(seg, icpPct(seg[0].v, D.length) + ' %', 'validés'))}${card('Résultats par équipe', icpEmpile(G), 'Barres en % de l’effectif de chaque équipe · à droite : taux de validation')}</div>
+    ${card('Distribution des temps RDCPO', icpHistoRdcpo(D, c), 'Vert foncé : plus d’1 min d’avance · vert : sous le seuil · orange : tranche du seuil · rouge : au-delà du seuil. Survolez une barre pour voir les noms.')}
+    <div class="grid md:grid-cols-2 gap-5">${card('Paliers cardio (Luc Léger)', icpBarresPaliers(D, c))}${card('Évolution pluriannuelle', icpEvolution(c))}</div>
+    ${card('Nuage cardio × RDCPO', icpNuage(D, c), 'Chaque point est un agent (couleur = état). La zone verte correspond aux deux critères validés. Survolez un point pour voir le nom.')}
+    ${card('Indicateurs techniques ' + an, `<div class="overflow-x-auto">${icpTech(D, c)}</div>`)}${icpClassement(D)}`;
+}
+// --- fiche individuelle ---
+function icpStatsPers(){
+  const c = icpCfg(), ans = icpAnnees(); if (!ans.includes(icpStatAn)) icpStatAn = ans[0];
+  const ag = icpAgents(); if (!icpStAg || !agentById(icpStAg)) icpStAg = (ag.find(a => icpRec(a.id, icpStatAn)) || ag[0] || {}).id;
+  const a = agentById(icpStAg), D = icpDonnees(icpStatAn), moi = D.find(x => x.a.id === icpStAg) || {}, max = icpSec(c.rdcpoMax);
+  const G = {}; ag.forEach(x => (G[icpEq(x)] = G[icpEq(x)] || []).push(x));
+  let h = icpStTabs() + `<div class="card p-5 space-y-3"><div class="flex flex-wrap gap-3 items-end"><label class="text-sm font-semibold flex-1" style="min-width:220px">Agent<select class="sel icp-big" onchange="icpStAg=+this.value;icpStats()">${Object.keys(G).sort((x, y) => x.localeCompare(y, 'fr', {numeric: true})).map(g => `<optgroup label="${esc(g)}">${G[g].map(x => `<option value="${x.id}" ${x.id === icpStAg ? 'selected' : ''}>${esc(agentName(x))}${icpRec(x.id, icpStatAn) ? '' : ' (à passer)'}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <label class="text-sm font-semibold">Année<select class="sel" onchange="icpStatAn=+this.value;icpStats()">${ans.map(y => `<option ${y === icpStatAn ? 'selected' : ''}>${y}</option>`).join('')}</select></label></div></div>`;
+  if (!a) return $('icp-corps').innerHTML = h;
+  const S = D.filter(x => x.s != null).sort((x, y) => x.s - y.s), P = D.filter(x => x.p != null), rg = moi.s != null ? S.findIndex(x => x.a.id === a.id) + 1 : null;
+  const pctS = moi.s != null ? Math.round(S.filter(x => x.s > moi.s).length / Math.max(1, S.length - 1) * 100) : null, pctP = moi.p != null ? Math.round(P.filter(x => x.p < moi.p).length / Math.max(1, P.length - 1) * 100) : null;
+  const E = D.filter(x => x.eq === moi.eq), mEqS = icpMoy(E.map(x => x.s).filter(v => v != null)), mS = icpMoy(S.map(x => x.s)), mEqP = icpMoy(E.map(x => x.p).filter(v => v != null)), mP = icpMoy(P.map(x => x.p));
+  const prev = icpRec(a.id, icpStatAn - 1), dS = prev && moi.s != null && icpSec(prev.rdcpo) != null ? moi.s - icpSec(prev.rdcpo) : null;
+  const k = (v, t, col) => `<div><b style="${col ? 'color:' + col : ''}">${v}</b><span>${t}</span></div>`;
+  h += `<div class="card p-5 space-y-4"><div class="flex flex-wrap gap-3 items-center"><div style="flex:1"><h3 class="font-head text-2xl uppercase" style="color:var(--ink)">${esc(agentName(a))}</h3><p class="text-sm text-ink-500">${esc(moi.eq || icpEq(a))}${a.grade ? ' · ' + esc(a.grade) : ''} · test ${icpStatAn}${moi.r && moi.r.date ? ' du ' + esc(fmtIcpDate(moi.r.date)) : ''}</p></div>${moi.r ? icpBadge(icpEtat(moi.r)) + (icpRetest(moi.r) ? ' → ' + icpBadge(icpEtatFinal(moi.r)) : '') : icpBadge('')}</div>
+    <div class="icp-k">${k(moi.p != null ? icpCar(moi.p) : '–', 'palier cardio', moi.p != null ? (moi.p >= c.cardioMin ? '#146c34' : '#a3221b') : '')}${k(moi.s != null ? icpFmt(moi.s) : '–', 'temps RDCPO', moi.s != null ? (moi.s <= max ? '#146c34' : '#a3221b') : '')}
+      ${k(rg ? rg + ' / ' + S.length : '–', 'rang RDCPO caserne')}${k(pctS != null ? pctS + ' %' : '–', 'plus rapide que')}${k(pctP != null ? pctP + ' %' : '–', 'meilleur palier que')}
+      ${k(moi.s != null ? (max - moi.s >= 0 ? '−' : '+') + icpFmt(Math.abs(max - moi.s)) : '–', 'marge / seuil RDCPO', moi.s != null ? (moi.s <= max ? '#146c34' : '#a3221b') : '')}${k(dS != null ? (dS <= 0 ? '−' : '+') + icpFmt(Math.abs(dS)) : '–', 'vs ' + (icpStatAn - 1), dS != null ? (dS <= 0 ? '#146c34' : '#a3221b') : '')}</div></div>`;
+  // jauges de position
+  const jauge = (titre, vals, val, fmt, lo, hi, seuil, inverse) => { if (val == null || !vals.length) return '';
+    const X = v => 4 + (v - lo) / Math.max(1e-6, hi - lo) * 92;
+    return `<div class="mb-5"><div class="text-sm font-semibold mb-1">${titre}</div><div style="position:relative;height:46px"><div style="position:absolute;left:4%;right:4%;top:20px;height:8px;border-radius:99px;background:linear-gradient(90deg,${inverse ? '#2e9e5b,#e3a21a,#d2352b' : '#d2352b,#e3a21a,#2e9e5b'})"></div>
+      ${vals.map(v => `<i style="position:absolute;left:${X(v)}%;top:17px;width:3px;height:14px;background:rgba(20,33,61,.35);border-radius:2px"></i>`).join('')}
+      ${seuil != null ? `<i style="position:absolute;left:${X(seuil)}%;top:8px;width:2px;height:32px;background:#d2352b"></i><span style="position:absolute;left:${X(seuil)}%;top:-6px;transform:translateX(${X(seuil) > 85 ? '-100%' : '-50%'});font-size:10.5px;font-weight:700;color:#d2352b">seuil ${fmt(seuil)}</span>` : ''}
+      <span style="position:absolute;left:${X(val)}%;top:9px;transform:translateX(-50%);width:20px;height:30px;border-radius:8px;background:#1d4ed8;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)"></span><span style="position:absolute;left:${X(val)}%;top:40px;transform:translateX(-50%);font-size:11px;font-weight:700;color:#1d4ed8;white-space:nowrap">${fmt(val)}</span></div></div>`; };
+  const sv = S.map(x => x.s), pv = P.map(x => x.p);
+  h += `<div class="grid md:grid-cols-2 gap-5"><div class="card p-5"><h3 class="font-semibold mb-3">Position dans la caserne</h3>${jauge('RDCPO (à gauche = plus rapide)', sv, moi.s, icpFmt, Math.min(...sv, max) - 10, Math.max(...sv, max) + 10, max, true)}${jauge('Palier cardio (à droite = meilleur)', pv, moi.p, v => icpCar(v), 0, 6, c.cardioMin, false)}
+      <p class="text-xs text-ink-500">Chaque trait gris est un agent de la caserne ; le repère bleu est ${esc(agentName(a))}.</p></div>
+    <div class="card p-5"><h3 class="font-semibold mb-3">Comparaison</h3>${icpCompare([['Agent', moi.s, '#1d4ed8'], ['Moyenne équipe', mEqS, '#7c3aed'], ['Moyenne caserne', mS, '#64748b'], ['Seuil', max, '#d2352b']], icpFmt, 'RDCPO (barre courte = plus rapide)')}
+      ${icpCompare([['Agent', moi.p, '#1d4ed8'], ['Moyenne équipe', mEqP, '#7c3aed'], ['Moyenne caserne', mP, '#64748b'], ['Minimum validé', c.cardioMin, '#2e9e5b']], v => icpCar(Math.round(v * 4) / 4), 'Palier cardio', 6)}</div></div>`;
+  // nuage avec l'agent en évidence + historique
+  const L = Object.keys(data.icpr || {}).filter(x => +x.split(':')[0] === a.id).map(x => Object.assign({an: +x.split(':')[1]}, data.icpr[x])).sort((x, y) => x.an - y.an);
+  h += `<div class="card p-5"><h3 class="font-semibold mb-1">Situation dans le nuage cardio × RDCPO</h3><p class="text-xs text-ink-500 mb-3">Repère cerclé de bleu : ${esc(agentName(a))}.</p>${icpNuage(D, c, a.id)}</div>`;
+  h += (L.length >= 2 ? `<div style="max-width:760px">${icpGraph(L).replace('Ma progression', 'Progression de ' + esc(agentName(a)))}</div>` : '') + `<div class="card overflow-hidden"><div class="card-head"><h3>Historique de ${esc(agentName(a))}</h3></div><div class="overflow-x-auto"><table class="ftbl icp-t"><thead><tr><th>Année</th><th>Date</th><th class="num">Cardio</th><th class="num">RDCPO</th><th>État</th><th>Plan / re-test</th><th>Évaluateurs</th></tr></thead><tbody>
+    ${L.length ? L.slice().reverse().map(r => `<tr><td class="font-semibold">${r.an}</td><td>${esc(fmtIcpDate(r.date))}</td><td class="num">${esc(icpCar(r.cardio))}</td><td class="num">${esc(icpFmt(icpSec(r.rdcpo)) || r.rdcpo || '–')}</td><td>${icpBadge(icpEtat(r))}${icpRetest(r) ? ' → ' + icpBadge(icpEtatFinal(r)) : ''}</td><td>${icpPlanCell(r)}${icpRetest(r) ? '<div class="text-xs mt-1">' + icpProgression(r) + '</div>' : ''}</td><td class="text-sm">${esc([r.ev1, r.ev2].filter(Boolean).join(', '))}</td></tr>`).join('') : '<tr><td colspan="7" class="text-ink-500">Aucun résultat.</td></tr>'}</tbody></table></div></div>`;
+  $('icp-corps').innerHTML = h;
+}
+function icpCompare(L, fmt, titre, fixe){
+  const v = L.filter(x => x[1] != null), mx = fixe || Math.max(...v.map(x => x[1]), 1);
+  return `<div class="mb-4"><div class="text-sm font-semibold mb-2">${titre}</div>${L.map(([l, val, col]) => `<div class="flex items-center gap-2 mb-1.5 text-sm"><span style="width:118px">${l}</span><span class="icp-bar" style="flex:1;height:14px">${val != null ? `<i style="width:${Math.max(2, val / mx * 100)}%;background:${col}"></i>` : ''}</span><b style="width:66px;text-align:right">${val != null ? fmt(val) : '–'}</b></div>`).join('')}</div>`;
+}
+function icpStTabs(){ return `<div class="card p-3"><div class="icp-tabs">${[['caserne', '📊 Vue caserne'], ['personne', '👤 Statistiques par personne']].map(([k, l]) => `<button class="${icpStOng === k ? 'on' : ''}" onclick="icpStOng='${k}';icpStats()">${l}</button>`).join('')}</div></div>`; }
+const _icpStats51 = icpStats;
+icpStats = function(){
+  if (!isAdminU()) return;
+  if (icpStOng === 'personne') return icpStatsPers();
+  _icpStats51();
+  const corps = $('icp-corps'); if (!corps || !corps.firstElementChild) return;
+  corps.firstElementChild.insertAdjacentHTML('afterend', icpGraphiques(icpStatAn));
+  [...corps.querySelectorAll('h3')].filter(x => /^Paliers cardio atteints$/.test(x.textContent.trim())).forEach(x => { const gr = x.closest('.grid'); if (gr) gr.remove(); });
+  corps.insertAdjacentHTML('afterbegin', icpStTabs());
+};
+
 // ==================== DÉMARRAGE ====================
 boot();
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSlotModal(); closeAgentModal(); closeEquipeModal(); closeVehiculeModal(); } });
