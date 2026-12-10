@@ -317,6 +317,9 @@ button.naut-t:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,33,
 .cal-tr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.4fr) 110px minmax(0,1.2fr) auto;gap:10px;align-items:end}
 @media (max-width:820px){.cal-tr{grid-template-columns:1fr 1fr}.cal-tr .full{grid-column:1/-1}}
 .cal-tr label{font-size:12.5px;font-weight:600;color:#4b5263}.cal-tr label>*{margin-top:4px;width:100%}
+.cal-t th{vertical-align:top;padding:6px 8px!important}.cal-t th .cal-sort{display:flex;align-items:center;gap:4px;cursor:pointer;user-select:none;white-space:nowrap;font:inherit;color:inherit;background:none;border:0;padding:0}.cal-t th.num .cal-sort{justify-content:flex-end;margin-left:auto}.cal-t th .cal-sort i{font-style:normal;font-size:11px;opacity:.35}.cal-t th .cal-sort.on i{opacity:1;color:var(--rouge)}
+.cal-t th .cal-fi{display:block;width:100%;min-width:70px;margin-top:5px;border:1px solid var(--bord);border-radius:7px;padding:3px 6px;font-size:12.5px;font-weight:500;background:#fff;color:var(--ink);text-transform:none;letter-spacing:0}.cal-t th .cal-fi.act{border-color:var(--rouge);background:#fff3f2}.cal-t th input.cal-fi{min-width:150px}
+.cal-fbar{display:flex;align-items:center;gap:10px;font-size:13px;color:#4b5263}.cal-fbar b{color:var(--ink)}
 .cal-t td{padding:5px 8px;border-top:1px solid #eef0f2;vertical-align:middle;font-size:14px}.cal-t th{position:sticky;top:0;z-index:1}
 .cal-t input[type=number]{width:86px;border:1px solid var(--bord);border-radius:8px;padding:5px 7px;font-size:14px;text-align:right}
 .cal-t input[type=checkbox]{width:18px;height:18px;accent-color:var(--rouge)}
@@ -4117,7 +4120,7 @@ function ouvrirInters(){
 
 // ==================== GESTION DES CALENDRIERS (administrateur) ====================
 const CAL_CH = {nb: 'Nombre de calendriers', pris: 'Calendriers pris', sumup: 'SumUp', rcal: 'Remise calendriers', rsumup: 'Remise SumUp', rsomme: 'Remise somme (€)', nom: 'Nom'};
-let calQ = '', calHQ = '', calTri = 'fichier';
+let calQ = '', calHQ = '', calTri = 'fichier', calSens = 1, calF = {};
 function calL(){ return (data.cal && data.cal.lignes) || []; }
 function calNom(id){ const l = calL().find(x => x.id === id); return l ? l.nom : '#' + id; }
 function calId(){ return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -4136,10 +4139,9 @@ function ouvrirCal(){
         <button class="btn btn-red full" onclick="calTransferer()">⇄ Transférer</button></div><p id="cal-tr-info" class="text-sm text-ink-500 mt-3"></p></div></div>
     <div class="card overflow-hidden"><div class="card-head"><div><h3>Suivi par personne</h3><p>Modifiez directement les cases : chaque changement est tracé.</p></div>
         <div class="flex gap-2 flex-wrap"><label class="btn btn-light" style="cursor:pointer">⬆ Importer un Excel<input type="file" accept=".xlsx,.xls" class="hidden" onchange="calImporter(this)"></label><button class="btn btn-red" onclick="calExporter()" title="Données, classement, stats par grade, transferts, activité par mois et historique">⬇ Export Excel (données + stats)</button></div></div>
-      <div class="p-4 flex flex-wrap gap-2 items-center"><input id="cal-q" class="sel" style="flex:1;min-width:180px" placeholder="Rechercher une personne…" oninput="calQ = this.value; calTable()">
-        <select class="sel" onchange="calTri = this.value; calTable()"><option value="fichier">Ordre du fichier</option><option value="nom">Tri par nom</option><option value="nb">Tri par nombre</option></select>
+      <div class="p-4 flex flex-wrap gap-2 items-center"><div class="cal-fbar" style="flex:1;min-width:200px"><span id="cal-fc"></span><button class="text-xs text-primary-600 hover:underline" id="cal-fr" onclick="calFiltreRaz()">✕ Effacer les filtres</button></div>
         <input id="cal-new" class="sel" style="min-width:180px" placeholder="Nouvelle personne (ex. SAP DUPONT Paul)" list="cal-dl"><datalist id="cal-dl"></datalist><button class="btn btn-light" onclick="calAjouter()">+ Ajouter</button></div>
-      <div class="overflow-x-auto" style="max-height:70vh"><table class="ftbl cal-t"><thead><tr><th>Nom</th><th class="num">Nombre</th><th>Pris</th><th>SumUp</th><th class="num">Remise calendriers</th><th>Remise SumUp</th><th class="num">Remise somme (€)</th><th class="num">Écart</th><th></th></tr></thead><tbody id="cal-tb"></tbody></table></div></div>
+      <div class="overflow-x-auto" style="max-height:70vh"><table class="ftbl cal-t"><thead id="cal-th"></thead><tbody id="cal-tb"></tbody></table></div></div>
     <div class="card overflow-hidden"><div class="card-head"><div><h3>Historique</h3><p>Transferts, modifications, ajouts, suppressions et imports.</p></div></div>
       <div class="p-4"><input class="sel w-full" placeholder="Filtrer par nom ou opération…" oninput="calHQ = this.value; calHisto()"></div>
       <div class="overflow-x-auto" style="max-height:60vh"><table class="ftbl cal-h"><thead><tr><th>Date</th><th>Par</th><th>Opération</th><th>Détail</th></tr></thead><tbody id="cal-hb"></tbody></table></div></div>`;
@@ -4161,16 +4163,69 @@ function calSelects(){
   ['cal-de', 'cal-vers'].forEach((id, i) => { const e = $(id), v = e.value; e.innerHTML = `<option value="">— ${i ? 'Qui reçoit' : 'Qui donne'} —</option>` + opts; if ([...e.options].some(o => o.value === v)) e.value = v; });
 }
 function calTable(){
-  let L = calL().slice(); const q = calQ.trim().toLowerCase();
-  if (q) L = L.filter(l => l.nom.toLowerCase().includes(q));
-  if (calTri === 'nom') L.sort((a, b) => a.nom.replace(/^\S+\s/, '').localeCompare(b.nom.replace(/^\S+\s/, ''), 'fr'));
-  if (calTri === 'nb') L.sort((a, b) => (+b.nb || 0) - (+a.nb || 0));
+  if (!$('cal-th').innerHTML) calEntetes(); else calEntetesMaj();
+  const tout = calL(); let L = calFiltrer(tout);
+  calTrier(L);
+  const nf = Object.values(calF).filter(v => v !== '' && v != null).length + (calQ.trim() ? 1 : 0);
+  $('cal-fc').innerHTML = `<b>${L.length}</b> personne${L.length > 1 ? 's' : ''} affichée${L.length > 1 ? 's' : ''} sur ${tout.length}` + (nf ? ` · ${nf} filtre${nf > 1 ? 's' : ''} actif${nf > 1 ? 's' : ''}` : '');
+  $('cal-fr').style.display = nf ? '' : 'none';
   const cb = (l, f) => `<input type="checkbox" ${l[f] ? 'checked' : ''} onchange="calModif('${l.id}', '${f}', this.checked)">`;
   const nb = (l, f, st) => `<input type="number" step="${st || 1}" value="${l[f] == null ? '' : l[f]}" onchange="calModif('${l.id}', '${f}', this.value === '' ? null : +this.value)">`;
   $('cal-tb').innerHTML = L.map(l => { const e = calEcart(l); return `<tr class="${+l.nb ? '' : 'zero'}"><td class="font-medium whitespace-nowrap">${esc(l.nom)}</td><td class="num">${nb(l, 'nb')}</td><td class="text-center">${cb(l, 'pris')}</td><td class="text-center">${cb(l, 'sumup')}</td>
     <td class="num">${nb(l, 'rcal')}</td><td class="text-center">${cb(l, 'rsumup')}</td><td class="num">${nb(l, 'rsomme', '0.01')}</td><td class="ec ${e == null ? '' : e < 0 ? 'neg' : e > 0 ? 'pos' : ''}">${e == null ? '' : (e > 0 ? '+' : '') + e}</td>
     <td class="whitespace-nowrap"><button class="text-xs text-primary-600 hover:underline" onclick="calRenommer('${l.id}')">Renommer</button> · <button class="text-xs text-red-700 hover:underline" onclick="calSuppr('${l.id}')">Supprimer</button></td></tr>`; }).join('')
     || '<tr><td colspan="9" class="text-ink-500">Aucune personne.</td></tr>';
+}
+const CAL_COLS = [
+  ['nom', 'Nom', 'txt'], ['nb', 'Nombre', 'num'], ['pris', 'Pris', 'bool'], ['sumup', 'SumUp', 'bool'],
+  ['rcal', 'Remise calendriers', 'num'], ['rsumup', 'Remise SumUp', 'bool'], ['rsomme', 'Remise somme (€)', 'num'], ['ec', 'Écart', 'ec']];
+function calNomFam(n){ n = String(n || '').trim(); return /\s/.test(n) ? n.replace(/^\S+\s+/, '') : n; }
+function calEntetes(){
+  const sel = (k, o) => `<select class="cal-fi" data-f="${k}" onclick="event.stopPropagation()" onchange="calFiltre('${k}', this.value)">${o.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`;
+  const fb = k => sel(k, [['', 'Tous'], ['o', 'Oui'], ['n', 'Non']]);
+  const fn = k => sel(k, [['', 'Tous'], ['r', 'Renseigné'], ['v', 'Vide'], ['z', '= 0'], ['p', '> 0']]);
+  const filtre = {
+    nom: `<input class="cal-fi" data-f="q" placeholder="Filtrer par nom…" value="${esc(calQ)}" oninput="calQ = this.value; calTable(); this.classList.toggle('act', !!this.value.trim())" list="cal-fnoms">
+      <datalist id="cal-fnoms"></datalist>`,
+    nb: fn('nb'), pris: fb('pris'), sumup: fb('sumup'), rcal: fn('rcal'), rsumup: fb('rsumup'), rsomme: fn('rsomme'),
+    ec: sel('ec', [['', 'Tous'], ['n', 'Négatif'], ['z', '= 0'], ['p', 'Positif'], ['d', '≠ 0'], ['v', 'Vide']])};
+  $('cal-th').innerHTML = '<tr>' + CAL_COLS.map(([k, t, ty]) => `<th class="${ty === 'num' || ty === 'ec' ? 'num' : ''}"><button class="cal-sort" data-k="${k}" onclick="calTrierPar('${k}')" title="Trier">${t} <i></i></button>${filtre[k]}</th>`).join('') + '<th></th></tr>';
+  calEntetesMaj();
+}
+function calEntetesMaj(){
+  document.querySelectorAll('#cal-th .cal-sort').forEach(b => { const on = b.dataset.k === calTri; b.classList.toggle('on', on); b.querySelector('i').textContent = on ? (calSens > 0 ? '▲' : '▼') : '⇅'; });
+  document.querySelectorAll('#cal-th select.cal-fi').forEach(e => { e.value = calF[e.dataset.f] || ''; e.classList.toggle('act', !!e.value); });
+  const q = document.querySelector('#cal-th input.cal-fi'); if (q) { if (q.value !== calQ) q.value = calQ; q.classList.toggle('act', !!calQ.trim()); }
+  const dl = $('cal-fnoms'); if (dl) dl.innerHTML = calL().map(l => l.nom).sort((a, b) => calNomFam(a).localeCompare(calNomFam(b), 'fr')).map(n => `<option value="${esc(n)}">`).join('');
+}
+function calFiltre(k, v){ calF[k] = v; calEntetesMaj(); calTable(); }
+function calFiltreRaz(){ calF = {}; calQ = ''; calEntetesMaj(); calTable(); }
+function calTrierPar(k){ if (calTri === k) { if (calSens < 0) { calTri = 'fichier'; calSens = 1; } else calSens = -1; } else { calTri = k; calSens = 1; } calEntetesMaj(); calTable(); }
+function calVal(l, k){ return k === 'ec' ? calEcart(l) : l[k]; }
+function calFiltrer(L){
+  const q = calQ.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return L.filter(l => {
+    if (q && !String(l.nom).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q)) return false;
+    for (const [k, , ty] of CAL_COLS) {
+      const f = calF[k]; if (!f || k === 'nom') continue;
+      const v = calVal(l, k), vide = v == null || v === '';
+      if (ty === 'bool' && (f === 'o') !== !!v) return false;
+      if (ty === 'num' && !(f === 'r' ? !vide : f === 'v' ? vide : f === 'z' ? !vide && +v === 0 : !vide && +v > 0)) return false;
+      if (ty === 'ec' && !(f === 'v' ? vide : !vide && (f === 'n' ? v < 0 : f === 'p' ? v > 0 : f === 'z' ? v === 0 : v !== 0))) return false;
+    }
+    return true;
+  });
+}
+function calTrier(L){
+  if (calTri === 'fichier') return L;
+  const k = calTri, ty = (CAL_COLS.find(c => c[0] === k) || [])[2];
+  return L.sort((a, b) => {
+    if (ty === 'txt') return calSens * calNomFam(a.nom).localeCompare(calNomFam(b.nom), 'fr', {sensitivity: 'base'});
+    const va = calVal(a, k), vb = calVal(b, k);
+    const ea = va == null || va === '', eb = vb == null || vb === '';
+    if (ea || eb) return ea === eb ? 0 : ea ? 1 : -1;            // les vides toujours en bas
+    return calSens * (ty === 'bool' ? +!!vb - +!!va : +va - +vb);
+  });
 }
 function calHisto(){
   const q = calHQ.trim().toLowerCase();
