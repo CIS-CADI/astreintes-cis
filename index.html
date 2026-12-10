@@ -4121,6 +4121,9 @@ function ouvrirInters(){
 // ==================== GESTION DES CALENDRIERS (administrateur) ====================
 const CAL_CH = {nb: 'Nombre de calendriers', pris: 'Calendriers pris', sumup: 'SumUp', rcal: 'Remise calendriers', rsumup: 'Remise SumUp', rsomme: 'Remise somme (€)', nom: 'Nom'};
 let calQ = '', calHQ = '', calTri = 'fichier', calSens = 1, calF = {};
+function calEstReste(l){ return /^\s*reste\s*$/i.test(String(l && l.nom || '')); }
+// Différence reportée sur RESTE : calendriers donnés au départ − calendriers remis (seulement quand la remise est saisie)
+function calReport(l){ return calEstReste(l) || l.rcal == null || l.rcal === '' || l.nb == null || l.nb === '' ? 0 : (+l.nb) - (+l.rcal); }
 function calL(){ return (data.cal && data.cal.lignes) || []; }
 function calNom(id){ const l = calL().find(x => x.id === id); return l ? l.nom : '#' + id; }
 function calId(){ return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -4137,7 +4140,7 @@ function ouvrirCal(){
         <label>Prendre à<select id="cal-de" class="sel"></select></label><label>Donner à<select id="cal-vers" class="sel"></select></label>
         <label>Nombre<input id="cal-n" type="number" min="1" step="1" class="sel" value="5"></label><label class="full">Motif (facultatif)<input id="cal-motif" class="sel" maxlength="120" placeholder="Ex. épuisé sur son secteur"></label>
         <button class="btn btn-red full" onclick="calTransferer()">⇄ Transférer</button></div><p id="cal-tr-info" class="text-sm text-ink-500 mt-3"></p></div></div>
-    <div class="card overflow-hidden"><div class="card-head"><div><h3>Suivi par personne</h3><p>Modifiez directement les cases : chaque changement est tracé.</p></div>
+    <div class="card overflow-hidden"><div class="card-head"><div><h3>Suivi par personne</h3><p>Modifiez directement les cases : chaque changement est tracé. À la saisie d’une remise, la différence avec le nombre donné au départ est ajoutée automatiquement à la ligne RESTE.</p></div>
         <div class="flex gap-2 flex-wrap"><label class="btn btn-light" style="cursor:pointer">⬆ Importer un Excel<input type="file" accept=".xlsx,.xls" class="hidden" onchange="calImporter(this)"></label><button class="btn btn-red" onclick="calExporter()" title="Données, classement, stats par grade, transferts, activité par mois et historique">⬇ Export Excel (données + stats)</button></div></div>
       <div class="p-4 flex flex-wrap gap-2 items-center"><div class="cal-fbar" style="flex:1;min-width:200px"><span id="cal-fc"></span><button class="text-xs text-primary-600 hover:underline" id="cal-fr" onclick="calFiltreRaz()">✕ Effacer les filtres</button></div>
         <input id="cal-new" class="sel" style="min-width:180px" placeholder="Nouvelle personne (ex. SAP DUPONT Paul)" list="cal-dl"><datalist id="cal-dl"></datalist><button class="btn btn-light" onclick="calAjouter()">+ Ajouter</button></div>
@@ -4234,7 +4237,7 @@ function calHisto(){
     const par = h.par ? esc(agentName(agentById(h.par))) : '';
     let op = '', det = '';
     if (h.type === 'transfert') { op = '<span class="cal-op t">Transfert</span>'; det = `<b>${h.n}</b> calendrier${h.n > 1 ? 's' : ''} de <b>${esc(h.deNom)}</b> (${h.deAvant} → ${h.deApres}) vers <b>${esc(h.versNom)}</b> (${h.versAvant} → ${h.versApres})${h.motif ? ' — ' + esc(h.motif) : ''}`; }
-    else if (h.type === 'modif') { op = '<span class="cal-op">Modification</span>'; det = `<b>${esc(h.nom)}</b> · ${esc(CAL_CH[h.champ] || h.champ)} : ${esc(String(h.avant ?? '—'))} → ${esc(String(h.apres ?? '—'))}`; }
+    else if (h.type === 'modif') { op = '<span class="cal-op">Modification</span>'; det = `<b>${esc(h.nom)}</b> · ${esc(CAL_CH[h.champ] || h.champ)} : ${esc(String(h.avant ?? '—'))} → ${esc(String(h.apres ?? '—'))}${h.motif ? ' — ' + esc(h.motif) : ''}`; }
     else if (h.type === 'ajout') { op = '<span class="cal-op t">Ajout</span>'; det = `<b>${esc(h.nom)}</b>`; }
     else if (h.type === 'suppr') { op = '<span class="cal-op s">Suppression</span>'; det = `<b>${esc(h.nom)}</b> (${calNum(h.nb) || 0} calendriers)`; }
     else if (h.type === 'import') { op = '<span class="cal-op i">Import</span>'; det = `${esc(h.fichier || '')} · ${h.lignes} personne(s), ${calNum(h.total)} calendriers`; }
@@ -4260,9 +4263,18 @@ function calTransferer(){
 function calModif(id, f, v){
   const l = calL().find(x => x.id === id); if (!l) return;
   const av = l[f] == null ? null : l[f]; if (av === v || (av == null && v == null)) return;
+  const c0 = calReport(l);
   l[f] = v; calLog({type: 'modif', ligne: id, nom: l.nom, champ: f, avant: typeof av === 'boolean' ? (av ? 'oui' : 'non') : av, apres: typeof v === 'boolean' ? (v ? 'oui' : 'non') : v});
+  const d = calReport(l) - c0;
+  if (d && !calEstReste(l)) {
+    let r = calL().find(calEstReste);
+    if (!r) { r = {id: calId(), nom: 'RESTE', nb: 0, pris: false, sumup: false, rcal: null, rsumup: false, rsomme: null}; data.cal.lignes.push(r); calLog({type: 'ajout', ligne: r.id, nom: 'RESTE'}); }
+    const ra = +r.nb || 0; r.nb = ra + d;
+    calLog({type: 'modif', ligne: r.id, nom: 'RESTE', champ: 'nb', avant: ra, apres: r.nb, motif: 'Remise de ' + l.nom + ' : ' + (d > 0 ? '+' : '') + d});
+    showToast('RESTE : ' + (d > 0 ? '+' : '') + d + ' calendrier' + (Math.abs(d) > 1 ? 's' : '') + ' (remise de ' + l.nom + ')');
+  }
   calSauver(); calKpis(); calSelects(); calHisto();
-  if (f === 'nb' || f === 'rcal') calTable();
+  if (f === 'nb' || f === 'rcal' || d) calTable();
 }
 function calAjouter(){
   const nom = $('cal-new').value.trim().replace(/\s+/g, ' '); if (!nom) return showToast('Indiquez le nom');
