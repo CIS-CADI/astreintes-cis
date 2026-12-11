@@ -211,6 +211,8 @@ button.naut-t:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,33,
 .naut-note{margin-top:14px;border:1px solid var(--bord);border-radius:10px;padding:10px 12px;font-size:13.5px;background:#fafbfc}.naut-note p{margin:2px 0}
 .naut-arm{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}.naut-arm th,.naut-arm td{border:2px solid #fff;padding:9px 11px;vertical-align:top}.naut-arm thead th{background:#0f4c5c;color:#fff;text-align:left;font-family:Oswald,sans-serif;font-weight:500;letter-spacing:.02em}.naut-arm tbody th{background:#4a8f99;color:#fff;text-align:left;font-family:Oswald,sans-serif;font-weight:500;text-transform:uppercase;white-space:nowrap}.naut-arm td{background:#dcecee}.naut-arm td.vide{background:#c4dde0}
 .naut-info{border-radius:10px;padding:10px 12px;background:#e6f2f3;border-left:4px solid #0f4c5c;font-size:14px;margin-top:12px}.naut-info.rouge{background:#fdecea;border-left-color:#d2352b}
+.naut-nat{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}.naut-nat thead th{background:#0f4c5c;color:#fff;text-align:left;padding:9px 11px;font-family:Oswald,sans-serif;font-weight:500;position:sticky;top:0}.naut-nat tbody th{width:34%;text-align:left;padding:9px 11px;font-weight:700;color:var(--ink);background:#eef5f6;border-bottom:1px solid #d6e4e6;vertical-align:top}.naut-nat td{padding:8px 11px;border-bottom:1px solid #e3eaec;vertical-align:top}
+.naut-moy{padding:2px 0;line-height:1.45}.naut-moy+.naut-moy{border-top:1px dashed #e3eaec;padding-top:4px;margin-top:2px}.naut-zl{display:inline-block;font-size:11.5px;font-weight:700;color:#0f4c5c;background:#dcecee;border-radius:6px;padding:1px 7px;margin-right:6px}.naut-moy i{font-style:normal;color:#9aa3b5;padding:0 2px}
 .naut-z{border:1px solid var(--bord);border-top:5px solid var(--c);border-radius:14px;padding:14px;background:#fff}.naut-z .naut-f{color:var(--c)}.naut-carte{display:block;width:100%;max-width:560px;margin:14px auto 0;border-radius:12px;border:1px solid var(--bord)}
 .sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sheet-grid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:14px;background:#f4f6fa;border:1px solid transparent;font-size:12.5px;font-weight:500;color:var(--ink);text-align:center;line-height:1.2}
@@ -7143,7 +7145,7 @@ icpStats = function(){
 // Réglages du centre dans data.menus.nautique (modifiables par l'administrateur, visibles par tous).
 UI_ICONS.o_nau = '<path d="M2 19c2 0 2-1.5 4-1.5S8 19 10 19s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><path d="M4.5 15l1.5-5h12l1.5 5"/><path d="M12 10V3l5 3-5 2"/>';
 const NAUT_COUL = {bleu: '#1d5fd1', rouge: '#d2352b', vert: '#1f8a4c', orange: '#e08a00', gris: '#64748b', violet: '#7c3aed'};
-const NAUT_DEF = {v: 2,
+const NAUT_DEF = {v: 3,
   freq: [
     {t: 'GRP', f: '284', n: 'GRP nautique', d: 'COS ↔ chef de secteur ↔ embarcations (ERS / VNM)', c: 'bleu'},
     {t: 'GRP', f: '269', n: 'GRP OPS', d: 'Opérationnel de groupement', c: 'orange'},
@@ -7165,20 +7167,35 @@ const NAUT_DEF = {v: 2,
     'J’assure l’interface COS / commandant de bord pour la validation des idées de manœuvre.',
     'Évacuations urgentes : organiser une NORIA entre le bateau et le point de débarquement.'],
   types: [
-    {n: 'Sauvetage bateau à passagers', d: 'Phase réflexe par la 1re embarcation (COD 4) : reconnaissance, contact commandant de bord, point de débarquement, NORIA si évacuations urgentes, compte rendu CODIS.'},
-    {n: 'Personne à l’eau / noyade', d: 'Repérer le dernier point vu, ne pas quitter la victime des yeux, moyens de flottaison, SAV et SMUR.'},
-    {n: 'Embarcation en difficulté', d: 'Position, nombre de personnes à bord, état de l’embarcation ; contact VHF selon le secteur (canal 16 CROSSA, 12 GPMB, 9 VNF).'},
-    {n: 'Recherche de personne disparue', d: 'Zone de recherche, courant, heure de disparition ; plongeurs SAV, balisage du secteur.'},
-    {n: 'Véhicule tombé à l’eau', d: 'Point d’entrée, nombre d’occupants, profondeur ; SAV et désincarcération si besoin.'},
-    {n: 'Inondation / évacuation', d: 'Personnes isolées, hauteur d’eau, courant ; embarcation, gilets, coupure électrique.'},
-    {n: 'Pollution des eaux', d: 'Nature et étendue du produit, source ; barrages flottants, informer les autorités.'}]};
+    {"n": "Corps flottant", "d": "Estuaire : 2 ERS(F)\nEaux intérieures (Garonne, Dordogne) : ERS(F)\nBassin d’Arcachon : VNM + ERS(F) ou ERS(F) et 2 ERS(F) la nuit\nHors cours d’eau : EP4 + ESAV"},
+    {"n": "Animal tombé à l’eau", "d": "Estuaire : 2 ERS(F) – ANIM2 – ESAV – DIV2\nEaux intérieures (Garonne, Dordogne) : ERS(F) – ANIM2 – ESAV – DIV2\nBassin d’Arcachon : VNM + ERS(F) ou ERS(F) et 2 ERS(F) la nuit – ANIM2\nHors cours d’eau : ANIM2 + ESAV – DIV2"},
+    {"n": "Surveillance écopage", "d": "ERS – EPLG"},
+    {"n": "Véhicule tombé à l’eau", "d": "Estuaire : 2 ERS(F) – EP4 – EPLG – VSAV\nEaux intérieures (Garonne, Dordogne) : ERS(F) – EP4 – EPLG – VSAV\nBassin d’Arcachon : VNM + ERS(F) ou ERS(F) et 2 ERS(F) la nuit – EP4 – EPLG – VSAV\nHors cours ou plan d’eau : EP4 + VSAV + ESAV"},
+    {"n": "Inondations – crue", "d": "VLHR – ESAV – EPLG"},
+    {"n": "Personne envasée", "d": "Estuaire : 2 ERS(F) – ESAV – DIV2\nEaux intérieures (Garonne, Dordogne) : ERS(F) – ESAV – DIV2\nBassin d’Arcachon : VNM + ERS(F) ou ERS(F) et 2 ERS(F) la nuit\nHors cours d’eau : ESAV – DIV2"},
+    {"n": "Sauvetage victime dans l’eau", "d": "Estuaire : 2 ERS(F) – EP4 – VSAV – ESAV\nEaux intérieures (Garonne, Dordogne) : ERS(F) – EP4 – VSAV – ESAV\nBassin d’Arcachon : VNM + ERS(F) ou ERS(F) et 2 ERS(F) la nuit – VSAV\nHors cours d’eau : EP4 – VSAV – ESAV"},
+    {"n": "Malaise, blessé : en navigation ou sur île", "d": "Estuaire : 2 ERS(F) + LODPS\nEaux intérieures (Garonne, Dordogne) : ERS(F) + LODPS\nBassin d’Arcachon : VNM + ERS(F) ou ERS(F) et 2 ERS(F) la nuit + LODPS"},
+    {"n": "Bateau de plaisance : avarie navigation (hors feu)", "d": "Estuaire : 2 ERS(F) – LODEP – ESAV\nEaux intérieures (Garonne, Dordogne) : ERS(F) – LODEP – ESAV\nBassin d’Arcachon : VNM + ERS(F) ou ERS(F) et 2 ERS(F) la nuit – LODEP"},
+    {"n": "Bateau de plaisance : feu en navigation", "d": "Estuaire : 2 ERS(F) – LODEP – EP6 – VSAV\nEaux intérieures (Garonne, Dordogne) : ERS(F) – LODEP – EP6 – VSAV\nBassin d’Arcachon : VNM + ERS(F) ou ERS(F) et 2 ERS(F) la nuit – LODEP – EP6 – VSAV"},
+    {"n": "Bateau de plaisance : avarie à quai (hors feu)", "d": "EP4 – DIV2 + LODEP + LOTGS + ESAV"},
+    {"n": "Bateau de plaisance : feu à quai", "d": "EP6 – DIV2 + LODEP + LOTGS + ESAV"},
+    {"n": "Navire – ERP – péniche : avarie ou feu à quai", "d": "ERS(F) – 2 EP6 – VSAV – SU – MEA – LOTGS – ESAV – ELD – VAO – SR – LODEP"},
+    {"n": "Bateau de travail : avarie ou feu en navigation", "d": "2 ERS(F) – EP6 – VSAV – SU – EPLG – LOTGS – ESAV"},
+    {"n": "Bateau de travail : avarie à quai (hors feu)", "d": "ERS(F) – EP4 – LOTGS – ESAV – EPLG"},
+    {"n": "Bateau à passagers : avarie ou feu en navigation", "d": "2 UERSGC – ERS(F) – 2 EP6 – 2 VSAV – SU – EPLG – OPCMIC/R – LOTGS – ESAV"},
+    {"n": "Bateau à passagers : avarie à quai (hors feu)", "d": "ERS(F) – 2 EP4 – VSAV – SU – EPLG – LOTGS – ESAV"},
+    {"n": "Navire vrac ou TMD : avarie ou feu en navigation", "d": "2 ERSGC – 1 ERS(F) – ELD – OPCMIC/R"},
+    {"n": "Personne menacée par la montée des eaux", "d": "CCF"},
+    {"n": "Engagement DRAGON 33 SSH", "d": ""}]};
 let nautOng = 'freq';
-const NAUT_ONGLETS = [['freq', '📻', 'Fréquences'], ['trans', '🔗', 'Transmissions'], ['arm', '🚤', 'Armement'], ['vhf', '🗺️', 'Secteurs VHF'], ['proc', '🧭', 'Procédure'], ['types', '🌊', 'Interventions']];
+const NAUT_ONGLETS = [['freq', '📻', 'Fréquences'], ['trans', '🔗', 'Transmissions'], ['arm', '🚤', 'Armement'], ['vhf', '🗺️', 'Secteurs VHF'], ['proc', '🧭', 'Procédure'], ['types', '🌊', 'Natures']];
 let nautEd = null;
 const NAUT_TYPES = {vhf: 'VHF (MHz)', GRP: 'GRP – numérique', DIR: 'DIR – numérique', TXT: 'Autre (texte libre)'};
 function nautCfg(){
   const m = menusCfg().nautique;   // les réglages antérieurs à la v2 sont remplacés par le nouveau référentiel
-  return JSON.parse(JSON.stringify(m && m.freq && m.v >= 2 ? m : NAUT_DEF));
+  const c = JSON.parse(JSON.stringify(m && m.freq && m.v >= 2 ? m : NAUT_DEF));
+  if (!(c.v >= 3)) { c.types = JSON.parse(JSON.stringify(NAUT_DEF.types)); c.v = 3; }   // v3 : natures d'intervention et moyens engagés
+  return c;
 }
 const nautNum = x => x.t === 'GRP' || x.t === 'DIR';
 const nautAff = x => nautNum(x) ? x.t + ' ' + (x.f || '…') : (x.f || '—');
@@ -7238,16 +7255,33 @@ function ouvrirNautique(){
   if (nautOng === 'proc') h += carte('🧭 Sauvetage bateau à passagers — phase réflexe (COD 4 de la 1re embarcation)', ed
       ? `<p class="text-xs text-ink-500 mb-1">Une étape par ligne.</p><textarea class="sel" rows="10" style="width:100%" oninput="nautEd.proc=this.value.split('\\n').map(x=>x.trim()).filter(Boolean)">${esc(c.proc.join('\n'))}</textarea>`
       : `<ol class="naut-proc">${c.proc.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="naut-info rouge mt-3">💡 Le compte rendu au CODIS est essentiel à une bonne coordination de l’opération.</div>`, 'naut-enc');
-  if (nautOng === 'types') h += carte('🌊 Types d’intervention', ed
-      ? c.types.map((x, i) => `<div class="naut-type"><div class="flex gap-1"><input class="sel font-semibold" style="flex:1" value="${esc(x.n)}" placeholder="Type d’intervention" oninput="nautEd.types[${i}].n=this.value"><button class="btn btn-light" style="padding:4px 8px" onclick="nautBouge('types',${i},-1)">↑</button><button class="btn btn-light" style="padding:4px 8px" onclick="nautBouge('types',${i},1)">↓</button><button class="btn btn-light" style="padding:4px 8px;color:#b91c1c" onclick="nautEd.types.splice(${i},1);ouvrirNautique()">✕</button></div>
-          <textarea class="sel mt-1" rows="2" style="width:100%" placeholder="Points clés, moyens, consignes" oninput="nautEd.types[${i}].d=this.value">${esc(x.d || '')}</textarea></div>`).join('') + '<button class="btn btn-light mt-2" onclick="nautEd.types.push({n:\'\',d:\'\'});ouvrirNautique()">+ Ajouter un type</button>'
-      : c.types.map(x => `<details class="naut-type"><summary>${esc(x.n)}</summary>${x.d ? `<p class="text-sm mt-1">${esc(x.d)}</p>` : ''}</details>`).join(''), 'naut-enc');
+  if (nautOng === 'types') h += carte('🌊 Natures d’intervention et moyens engagés', ed
+      ? '<p class="text-xs text-ink-500 mb-2">Moyens : une ligne par zone, sous la forme « Estuaire : 2 ERS(F) – EP4 ». Sans zone, la ligne vaut partout.</p>'
+      + c.types.map((x, i) => `<div class="naut-type"><div class="flex gap-1"><input class="sel font-semibold" style="flex:1" value="${esc(x.n)}" placeholder="Nature d’intervention" oninput="nautEd.types[${i}].n=this.value"><button class="btn btn-light" style="padding:4px 8px" onclick="nautBouge('types',${i},-1)">↑</button><button class="btn btn-light" style="padding:4px 8px" onclick="nautBouge('types',${i},1)">↓</button><button class="btn btn-light" style="padding:4px 8px;color:#b91c1c" onclick="nautEd.types.splice(${i},1);ouvrirNautique()">✕</button></div>
+          <textarea class="sel mt-1" rows="4" style="width:100%" placeholder="Estuaire : …" oninput="nautEd.types[${i}].d=this.value">${esc(x.d || '')}</textarea></div>`).join('') + '<button class="btn btn-light mt-2" onclick="nautEd.types.push({n:\'\',d:\'\'});ouvrirNautique()">+ Ajouter une nature</button>'
+      : nautNatures(c.types), 'naut-enc');
   $('ot-page').innerHTML = h;
 }
+let nautZone = '', nautNQ = '';
+const NAUT_ZONES = [['', 'Toutes les zones'], ['est', 'Estuaire'], ['int', 'Eaux intérieures (Garonne, Dordogne)'], ['arc', 'Bassin d’Arcachon'], ['hors', 'Hors cours d’eau']];
+function nautZoneDe(z){ z = z.toLowerCase(); return /estuaire/.test(z) ? 'est' : /int[ée]rieur|garonne|dordogne/.test(z) ? 'int' : /arcachon|bassin/.test(z) ? 'arc' : /hors/.test(z) ? 'hors' : ''; }
+function nautLignes(d){ return String(d || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => { const m = x.match(/^([^:]{3,60}?)\s*:\s*(.+)$/), z = m ? nautZoneDe(m[1]) : ''; return z ? {z, l: m[1], m: m[2]} : {z: '', l: '', m: x}; }); }
+function nautNatures(T){
+  const q = nautNQ.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const sans = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const moy = m => esc(m).replace(/\s[–-]\s/g, ' <i>·</i> ');
+  const rows = T.map(t => ({t, L: nautLignes(t.d)})).filter(({t, L}) => !q || sans(t.n + ' ' + (t.d || '')).includes(q)).map(({t, L}) => {
+    let V = L; if (nautZone) { const zz = L.filter(x => x.z === nautZone); V = zz.length ? zz : L.filter(x => !x.z); if (!V.length && L.length) V = [{z: '', l: '', m: '— non prévu pour cette zone'}]; }
+    return `<tr><th>${esc(t.n)}</th><td>${V.length ? V.map(x => `<div class="naut-moy">${x.l && !nautZone ? `<span class="naut-zl">${esc(x.l)}</span>` : ''}<span>${moy(x.m)}</span></div>`).join('') : '<span class="text-ink-500">Moyens non précisés</span>'}</td></tr>`; });
+  return `<div class="flex flex-wrap gap-2 mb-3"><input class="sel" style="flex:1;min-width:180px" placeholder="Rechercher une nature ou un moyen (ex. LODEP)…" value="${esc(nautNQ)}" oninput="nautNQ=this.value;nautNatAff()">
+      <select class="sel" onchange="nautZone=this.value;nautNatAff()">${NAUT_ZONES.map(([k, t]) => `<option value="${k}" ${nautZone === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    <div class="overflow-x-auto"><table class="naut-nat"><thead><tr><th>Nature d’appel</th><th>Moyens engagés${nautZone ? ' — ' + esc(NAUT_ZONES.find(z => z[0] === nautZone)[1]) : ''}</th></tr></thead><tbody id="naut-nb">${rows.join('') || '<tr><td colspan="2" class="text-ink-500">Aucune nature trouvée.</td></tr>'}</tbody></table></div>`;
+}
+function nautNatAff(){ const b = $('naut-nb'); if (!b) return; const t = document.createElement('div'); t.innerHTML = nautNatures(nautCfg().types); b.closest('table').querySelector('thead').innerHTML = t.querySelector('thead').innerHTML; b.innerHTML = t.querySelector('tbody').innerHTML; }
 function nautBouge(k, i, d){ const L = nautEd[k], j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; ouvrirNautique(); }
 function nautSauver(){
   if (!isAdminU() || !nautEd) return;
-  const c = {v: 2, freq: nautEd.freq.filter(x => x.f || x.n).map(x => Object.assign(x.t ? {t: x.t} : {}, {f: x.t ? String(x.f).trim() : String(x.f).trim().replace(',', '.'), n: String(x.n).trim(), d: String(x.d || '').trim(), c: x.c || 'bleu'})),
+  const c = {v: 3, freq: nautEd.freq.filter(x => x.f || x.n).map(x => Object.assign(x.t ? {t: x.t} : {}, {f: x.t ? String(x.f).trim() : String(x.f).trim().replace(',', '.'), n: String(x.n).trim(), d: String(x.d || '').trim(), c: x.c || 'bleu'})),
     proc: nautEd.proc.filter(Boolean), types: nautEd.types.filter(x => x.n && x.n.trim()).map(x => ({n: x.n.trim(), d: String(x.d || '').trim()}))};
   data.menus = data.menus || {labels: {}, vis: {}, custom: []}; data.menus.nautique = c; saveData(); nautEd = null; showToast('Outil nautique enregistré pour tout le centre'); ouvrirNautique();
 }
