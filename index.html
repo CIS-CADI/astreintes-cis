@@ -204,6 +204,14 @@ button.naut-t:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,33,
 .naut-proc{counter-reset:np;list-style:none;padding:0;margin:0}.naut-proc li{counter-increment:np;position:relative;padding:8px 0 8px 40px;border-bottom:1px solid #eef0f3;font-size:14.5px}
 .naut-proc li::before{content:counter(np);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:50%;background:#1d5fd1;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}
 .naut-type{border:1px solid var(--bord);border-left:4px solid #1d5fd1;border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#f8fbff}.naut-type summary{font-weight:700;cursor:pointer;color:var(--ink)}
+.naut-menu{display:flex;gap:6px;overflow-x:auto;padding:2px;scrollbar-width:none}.naut-menu button{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;border:1px solid var(--bord);background:#fff;font-weight:600;font-size:14px;color:var(--ink);white-space:nowrap}.naut-menu button.on{background:#0f4c5c;border-color:#0f4c5c;color:#fff}.naut-menu span{font-size:16px}
+.naut-sch{display:flex;flex-direction:column;gap:6px}.naut-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}.naut-dn{display:flex;justify-content:center;color:#6b7387;font-weight:600;font-size:13px}.naut-lk{font-size:18px;color:#6b7387}
+.naut-nd{border:2px solid #0f4c5c;border-radius:12px;background:#fff;padding:8px 12px;min-width:150px;text-align:center}.naut-nd>b{display:block;color:#0f4c5c;font-family:Oswald,sans-serif;font-size:17px;font-weight:500;margin-bottom:5px}.naut-nd.eau{background:#0f4c5c}.naut-nd.eau>b{color:#fff}.naut-nd.ext{border-color:#1d5fd1}.naut-nd.ext>b{color:#1d5fd1}
+.naut-ch{display:inline-block;margin:2px;padding:2px 8px;border-radius:999px;background:#eef2f6;color:var(--ink);font-size:12.5px;font-weight:600}.naut-ch.fort{background:#14708a;color:#fff}.naut-ch.vhf{background:#e8f0fe;color:#1d5fd1}.naut-ch.tel{background:#f1f5f9;color:#475569}
+.naut-note{margin-top:14px;border:1px solid var(--bord);border-radius:10px;padding:10px 12px;font-size:13.5px;background:#fafbfc}.naut-note p{margin:2px 0}
+.naut-arm{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}.naut-arm th,.naut-arm td{border:2px solid #fff;padding:9px 11px;vertical-align:top}.naut-arm thead th{background:#0f4c5c;color:#fff;text-align:left;font-family:Oswald,sans-serif;font-weight:500;letter-spacing:.02em}.naut-arm tbody th{background:#4a8f99;color:#fff;text-align:left;font-family:Oswald,sans-serif;font-weight:500;text-transform:uppercase;white-space:nowrap}.naut-arm td{background:#dcecee}.naut-arm td.vide{background:#c4dde0}
+.naut-info{border-radius:10px;padding:10px 12px;background:#e6f2f3;border-left:4px solid #0f4c5c;font-size:14px;margin-top:12px}.naut-info.rouge{background:#fdecea;border-left-color:#d2352b}
+.naut-z{border:1px solid var(--bord);border-top:5px solid var(--c);border-radius:14px;padding:14px;background:#fff}.naut-z .naut-f{color:var(--c)}.naut-carte{display:block;width:100%;max-width:560px;margin:14px auto 0;border-radius:12px;border:1px solid var(--bord)}
 .sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sheet-grid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:14px;background:#f4f6fa;border:1px solid transparent;font-size:12.5px;font-weight:500;color:var(--ink);text-align:center;line-height:1.2}
 .sheet-grid button .i{width:24px;height:24px;color:var(--ink-2)}
@@ -3893,7 +3901,7 @@ const OUTILS = [
   {id: 'perim', nom: 'Périmètres de sécurité', desc: 'Carte : zone d’exclusion, zone contrôlée et cône de dispersion selon le vent.', ico: 'o_perim', open: () => ouvrirPerim()},
   {id: 'radio', nom: 'Messages radio', desc: 'Ambiance, compte-rendu, SAP : message prêt à lire ou à copier. Personnalisable.', ico: 'o_radio', open: () => ouvrirRadio()},
   {id: 'cal', nom: 'Gestion des calendriers', desc: 'Calendriers du CIS : nombre par personne, transferts entre agents, remises et sommes, avec historique.', ico: 'o_cal', adminSeul: true, open: () => ouvrirCal()},
-  {id: 'nautique', nom: 'Nautique', desc: 'Fréquences radio, procédure et types d’intervention en milieu aquatique.', ico: 'o_nau', open: () => ouvrirNautique()},
+  {id: 'nautique', nom: 'Nautique', desc: 'Fréquences, transmissions, armement des embarcations, secteurs VHF et procédures en milieu aquatique.', ico: 'o_nau', open: () => ouvrirNautique()},
   {id: 'chrono', nom: 'Chronomètre', desc: 'Chrono avec temps intermédiaires (manœuvres, exercices).', ico: 'chrono', open: () => ouvrirChrono()}];
 let outilEdit = null;
 function outilAcces(id){ return ((menusCfg().acces || {})[id] || []).map(Number); }
@@ -7135,67 +7143,111 @@ icpStats = function(){
 // Réglages du centre dans data.menus.nautique (modifiables par l'administrateur, visibles par tous).
 UI_ICONS.o_nau = '<path d="M2 19c2 0 2-1.5 4-1.5S8 19 10 19s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><path d="M4.5 15l1.5-5h12l1.5 5"/><path d="M12 10V3l5 3-5 2"/>';
 const NAUT_COUL = {bleu: '#1d5fd1', rouge: '#d2352b', vert: '#1f8a4c', orange: '#e08a00', gris: '#64748b', violet: '#7c3aed'};
-const NAUT_DEF = {
+const NAUT_DEF = {v: 2,
   freq: [
-    {f: '156.800', n: 'Canal 16', d: 'Veille, détresse et appel (CROSS)', c: 'rouge'},
-    {f: '156.525', n: 'Canal 70', d: 'ASN – appel sélectif numérique (pas de phonie)', c: 'gris'},
-    {f: '156.300', n: 'Canal 06', d: 'Coordination navires / aéronefs SAR', c: 'bleu'},
-    {f: '156.375', n: 'Canal 67', d: 'Dégagement CROSS / SNSM', c: 'bleu'},
-    {f: '156.625', n: 'Canal 72', d: 'Inter-navires', c: 'vert'},
-    {t: 'GRP', f: '', n: 'GRP CODIS 1', d: 'Fréquence numérique (ANTARES) – à compléter', c: 'orange'},
-    {t: 'GRP', f: '', n: 'GRP CODIS 2', d: 'Fréquence numérique (ANTARES) – à compléter', c: 'orange'},
-    {t: 'DIR', f: '', n: 'DIR 1', d: 'Fréquence numérique directe – à compléter', c: 'violet'},
-    {t: 'DIR', f: '', n: 'DIR 2', d: 'Fréquence numérique directe – à compléter', c: 'violet'}],
-  proc: ['Reconnaissance : localiser la victime ou l’embarcation, prendre un repère fixe sur la berge.',
-    'Sécurité des intervenants : gilet de sauvetage pour tous, travail en binôme, ligne de vie si nécessaire.',
-    'Informer le CODIS et, si besoin, le CROSS sur le canal 16.',
-    'Engager les moyens adaptés : embarcation, équipe SAV / plongeurs, SSO si besoin.',
-    'Baliser la berge et établir un périmètre ; noter l’heure et le dernier point vu.',
-    'Mise en sécurité et bilan de la victime, prise en charge SAP.',
-    'Compte rendu au CODIS : situation, moyens engagés, besoins.'],
+    {t: 'GRP', f: '284', n: 'GRP nautique', d: 'COS ↔ chef de secteur ↔ embarcations (ERS / VNM)', c: 'bleu'},
+    {t: 'GRP', f: '269', n: 'GRP OPS', d: 'Opérationnel de groupement', c: 'orange'},
+    {t: 'GRP', f: '283', n: 'GRP OPS', d: 'Opérationnel de groupement', c: 'orange'},
+    {t: 'GRP', f: '270', n: 'GRP OPS', d: 'Opérationnel de groupement', c: 'orange'},
+    {t: 'GRP', f: '273', n: 'GRP OPS', d: 'Opérationnel de groupement', c: 'orange'},
+    {t: 'GRP', f: '275', n: 'GRP CDT', d: 'Commandement, à la demande du CODIS', c: 'rouge'},
+    {t: 'DIR', f: '633', n: 'Secteur terre', d: 'Chef de secteur terre ↔ agrès (EP, VLHR, VSAB…)', c: 'violet'},
+    {t: 'DIR', f: '673', n: 'Secteur terre', d: 'Chef de secteur terre ↔ agrès (EP, VLHR, VSAB…)', c: 'violet'},
+    {t: 'DIR', f: '614', n: 'Secteur terre', d: 'Chef de secteur terre ↔ agrès (EP, VLHR, VSAB…)', c: 'violet'},
+    {t: 'TXT', f: 'SSU', n: 'Agrès VSAB', d: 'Liaison santé des VSAB', c: 'gris'},
+    {f: '156.800', n: 'VHF canal 16', d: 'CROSSA-Étel (océan, bassin d’Arcachon, aval de l’estuaire)', c: 'rouge'},
+    {f: '156.600', n: 'VHF canal 12', d: 'Capitainerie du Grand Port Maritime de Bordeaux (estuaire, Garonne)', c: 'bleu'},
+    {f: '156.450', n: 'VHF canal 9', d: 'VNF – Voies navigables de France (Garonne amont : Cadillac, St-Macaire, Langon)', c: 'vert'}],
+  proc: ['J’effectue une reconnaissance de l’embarcation en difficulté et je prends contact avec le commandant de bord (possibilité de monter à bord).',
+    'Si urgence : je procède, si possible, à l’évacuation des victimes vers le point de débarquement et je le signale au CODIS (compte rendu essentiel à la coordination).',
+    'Sinon, j’attends les renforts.',
+    'Je conseille le COS sur la définition du point de débarquement.',
+    'J’assure l’interface COS / commandant de bord pour la validation des idées de manœuvre.',
+    'Évacuations urgentes : organiser une NORIA entre le bateau et le point de débarquement.'],
   types: [
+    {n: 'Sauvetage bateau à passagers', d: 'Phase réflexe par la 1re embarcation (COD 4) : reconnaissance, contact commandant de bord, point de débarquement, NORIA si évacuations urgentes, compte rendu CODIS.'},
     {n: 'Personne à l’eau / noyade', d: 'Repérer le dernier point vu, ne pas quitter la victime des yeux, moyens de flottaison, SAV et SMUR.'},
-    {n: 'Embarcation en difficulté', d: 'Position, nombre de personnes à bord, état de l’embarcation ; liaison avec le CROSS (canal 16).'},
+    {n: 'Embarcation en difficulté', d: 'Position, nombre de personnes à bord, état de l’embarcation ; contact VHF selon le secteur (canal 16 CROSSA, 12 GPMB, 9 VNF).'},
     {n: 'Recherche de personne disparue', d: 'Zone de recherche, courant, heure de disparition ; plongeurs SAV, balisage du secteur.'},
     {n: 'Véhicule tombé à l’eau', d: 'Point d’entrée, nombre d’occupants, profondeur ; SAV et désincarcération si besoin.'},
     {n: 'Inondation / évacuation', d: 'Personnes isolées, hauteur d’eau, courant ; embarcation, gilets, coupure électrique.'},
-    {n: 'Pollution des eaux', d: 'Nature et étendue du produit, source ; barrages flottants, informer les autorités.'},
-    {n: 'Animal en difficulté dans l’eau', d: 'Sécurité des intervenants avant tout ; moyens de capture adaptés.'}]};
+    {n: 'Pollution des eaux', d: 'Nature et étendue du produit, source ; barrages flottants, informer les autorités.'}]};
+let nautOng = 'freq';
+const NAUT_ONGLETS = [['freq', '📻', 'Fréquences'], ['trans', '🔗', 'Transmissions'], ['arm', '🚤', 'Armement'], ['vhf', '🗺️', 'Secteurs VHF'], ['proc', '🧭', 'Procédure'], ['types', '🌊', 'Interventions']];
 let nautEd = null;
-const NAUT_TYPES = {vhf: 'VHF (MHz)', GRP: 'GRP – numérique', DIR: 'DIR – numérique'};
+const NAUT_TYPES = {vhf: 'VHF (MHz)', GRP: 'GRP – numérique', DIR: 'DIR – numérique', TXT: 'Autre (texte libre)'};
 function nautCfg(){
-  const c = JSON.parse(JSON.stringify(menusCfg().nautique && menusCfg().nautique.freq ? menusCfg().nautique : NAUT_DEF));
-  if (!c.freq.some(x => x.t === 'GRP' || x.t === 'DIR')) { c.freq = c.freq.filter(x => x.f || x.n !== 'Fréquence opérationnelle').concat(NAUT_DEF.freq.filter(x => x.t)); }   // ajoute les fréquences numériques CODIS
-  return c;
+  const m = menusCfg().nautique;   // les réglages antérieurs à la v2 sont remplacés par le nouveau référentiel
+  return JSON.parse(JSON.stringify(m && m.freq && m.v >= 2 ? m : NAUT_DEF));
 }
-const nautAff = x => x.t === 'GRP' || x.t === 'DIR' ? x.t + ' ' + (x.f || '…') : (x.f || '—');
-function nautCopier(i){ const f = nautCfg().freq[i]; if (!f || !f.f) return; const t = f.t === 'GRP' || f.t === 'DIR' ? f.t + ' ' + f.f : f.f + ' MHz'; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => showToast(t + ' copié'), () => showToast(t)); }
+const nautNum = x => x.t === 'GRP' || x.t === 'DIR';
+const nautAff = x => nautNum(x) ? x.t + ' ' + (x.f || '…') : (x.f || '—');
+const nautUnite = x => nautNum(x) ? 'numérique' : x.t === 'TXT' ? '' : 'MHz';
+function nautCopier(i){ const f = nautCfg().freq[i]; if (!f || !f.f) return; const t = nautNum(f) ? f.t + ' ' + f.f : f.t === 'TXT' ? f.f : f.f + ' MHz'; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => showToast(t + ' copié'), () => showToast(t)); }
 function ouvrirNautique(){
   const c = nautEd || nautCfg(), ed = !!nautEd, adm = isAdminU();
   const tuile = (x, i) => { const col = NAUT_COUL[x.c] || NAUT_COUL.bleu;
     if (ed) return `<div class="naut-t" style="--c:${col}"><select class="sel mb-1" onchange="nautEd.freq[${i}].t=this.value==='vhf'?undefined:this.value;ouvrirNautique()">${Object.keys(NAUT_TYPES).map(k => `<option value="${k}" ${(x.t || 'vhf') === k ? 'selected' : ''}>${NAUT_TYPES[k]}</option>`).join('')}</select>
-      <div class="flex items-center gap-1">${x.t ? `<b class="naut-big" style="font-weight:500">${x.t}</b>` : ''}<input class="sel naut-big" style="flex:1;min-width:0" value="${esc(x.f)}" placeholder="${x.t ? 'n°' : '156.800'}" oninput="nautEd.freq[${i}].f=this.value"></div><div class="text-xs text-ink-500 mb-1">${x.t ? 'numérique' : 'MHz'}</div>
+      <div class="flex items-center gap-1">${x.t ? `<b class="naut-big" style="font-weight:500">${x.t === 'TXT' ? '' : x.t}</b>` : ''}<input class="sel naut-big" style="flex:1;min-width:0" value="${esc(x.f)}" placeholder="${x.t ? 'n°' : '156.800'}" oninput="nautEd.freq[${i}].f=this.value"></div><div class="text-xs text-ink-500 mb-1">${nautUnite(x) || 'texte'}</div>
       <input class="sel" value="${esc(x.n)}" placeholder="Nom (ex. Canal 16)" oninput="nautEd.freq[${i}].n=this.value"><input class="sel mt-1" value="${esc(x.d || '')}" placeholder="Usage" oninput="nautEd.freq[${i}].d=this.value">
       <div class="flex gap-1 mt-2 items-center"><select class="sel" style="flex:1" onchange="nautEd.freq[${i}].c=this.value;ouvrirNautique()">${Object.keys(NAUT_COUL).map(k => `<option ${k === x.c ? 'selected' : ''}>${k}</option>`).join('')}</select>
         <button class="btn btn-light" style="padding:4px 8px" title="Avant" onclick="nautBouge('freq',${i},-1)">←</button><button class="btn btn-light" style="padding:4px 8px" title="Après" onclick="nautBouge('freq',${i},1)">→</button><button class="btn btn-light" style="padding:4px 8px;color:#b91c1c" title="Supprimer" onclick="nautEd.freq.splice(${i},1);ouvrirNautique()">✕</button></div></div>`;
-    return `<button class="naut-t" style="--c:${col}" onclick="nautCopier(${i})" title="Cliquer pour copier la fréquence"><div class="naut-f">${esc(nautAff(x))}</div><div class="text-xs text-ink-500">${x.t ? 'numérique' : 'MHz'}</div><div class="naut-n">${esc(x.n)}</div>${x.d ? `<div class="text-xs text-ink-500 mt-1">${esc(x.d)}</div>` : ''}</button>`; };
-  let h = enteteOutil('Nautique', 'o_nau', 'Fréquences radio, procédure et types d’intervention en milieu aquatique.');
-  h += `<div class="card p-4 flex flex-wrap gap-2 items-center"><span class="text-sm text-ink-500 flex-1">${ed ? 'Mode modification : changez les fréquences, la procédure et les types, puis enregistrez.' : 'Touchez un carré pour copier sa fréquence.'}</span>
-    ${adm ? (ed ? `<button class="btn btn-light" onclick="nautEd=null;ouvrirNautique()">Annuler</button>${menusCfg().nautique ? '<button class="btn btn-light" onclick="nautDefaut()">Valeurs par défaut</button>' : ''}<button class="btn btn-red" onclick="nautSauver()">Enregistrer</button>` : '<button class="btn btn-light" onclick="nautEd=nautCfg();ouvrirNautique()">✏️ Modifier</button>') : ''}</div>`;
-  h += `<div class="card p-4"><h3 class="font-semibold text-lg mb-3">📻 Fréquences radio</h3><div class="naut-grid ${ed ? 'ed' : ''}">${c.freq.map(tuile).join('')}${ed ? '<button class="naut-t naut-add" onclick="nautEd.freq.push({f:\'\',n:\'\',d:\'\',c:\'bleu\'});ouvrirNautique()">+ Ajouter une fréquence</button>' : ''}</div></div>`;
-  h += `<div class="grid md:grid-cols-2 gap-5"><div class="card p-4 naut-enc"><h3 class="font-semibold text-lg mb-3">🧭 Procédure</h3>${ed
+    return `<button class="naut-t" style="--c:${col}" onclick="nautCopier(${i})" title="Cliquer pour copier la fréquence"><div class="naut-f">${esc(nautAff(x))}</div><div class="text-xs text-ink-500">${nautUnite(x) || '&nbsp;'}</div><div class="naut-n">${esc(x.n)}</div>${x.d ? `<div class="text-xs text-ink-500 mt-1">${esc(x.d)}</div>` : ''}</button>`; };
+  let h = enteteOutil('Nautique', 'o_nau', 'Fréquences, transmissions, armement, secteurs VHF et procédures en milieu aquatique.');
+  const edOk = ['freq', 'proc', 'types'].includes(nautOng);
+  h += `<div class="naut-menu">${NAUT_ONGLETS.map(([k, ic, t]) => `<button class="${nautOng === k ? 'on' : ''}" onclick="nautOng='${k}';ouvrirNautique()"><span>${ic}</span>${t}</button>`).join('')}</div>`;
+  if (adm && (edOk || ed)) h += `<div class="card p-3 flex flex-wrap gap-2 items-center"><span class="text-sm text-ink-500 flex-1">${ed ? 'Mode modification : fréquences, procédure et interventions. Pensez à enregistrer.' : nautOng === 'freq' ? 'Touchez un carré pour copier sa fréquence.' : ''}</span>
+    ${ed ? `<button class="btn btn-light" onclick="nautEd=null;ouvrirNautique()">Annuler</button>${menusCfg().nautique ? '<button class="btn btn-light" onclick="nautDefaut()">Valeurs par défaut</button>' : ''}<button class="btn btn-red" onclick="nautSauver()">Enregistrer</button>` : '<button class="btn btn-light" onclick="nautEd=nautCfg();ouvrirNautique()">✏️ Modifier</button>'}</div>`;
+  const carte = (t, corps, cls) => `<div class="card p-4 ${cls || ''}"><h3 class="font-semibold text-lg mb-3">${t}</h3>${corps}</div>`;
+  if (nautOng === 'freq') {
+    const grp = [['Numériques (ANTARES)', x => nautNum(x) || x.t === 'TXT'], ['VHF marine', x => !x.t]];
+    h += ed ? carte('📻 Fréquences radio', `<div class="naut-grid ed">${c.freq.map(tuile).join('')}<button class="naut-t naut-add" onclick="nautEd.freq.push({f:'',n:'',d:'',c:'bleu'});ouvrirNautique()">+ Ajouter une fréquence</button></div>`)
+      : grp.map(([t, f]) => { const L = c.freq.map((x, i) => [x, i]).filter(([x]) => f(x)); return L.length ? carte(t === 'VHF marine' ? '⚓ VHF marine' : '📻 ' + t, `<div class="naut-grid">${L.map(([x, i]) => tuile(x, i)).join('')}</div>`) : ''; }).join('')
+        + (!adm ? '<p class="text-xs text-ink-500 px-1">Touchez un carré pour copier sa fréquence.</p>' : '');
+  }
+  if (nautOng === 'trans') {
+    const n = (t, ch, cls) => `<div class="naut-nd ${cls || ''}"><b>${t}</b><div>${ch.map(x => `<span class="naut-ch ${x[1] || ''}">${x[0]}</span>`).join('')}</div></div>`;
+    h += carte('🔗 OPT intervention nautique', `<div class="naut-sch">
+      <div class="naut-row">${n('CTA-CODIS', [['Téléphone', 'tel'], ['GRP OPS*'], ['GRP CDT**']])}<span class="naut-lk">☎</span>${n('CROSSA ou capitainerie GPMB', [['Téléphone', 'tel'], ['VHF canal 12 / 16', 'vhf']], 'ext')}</div>
+      <div class="naut-dn">↓</div>
+      <div class="naut-row">${n('COS', [['GRP OPS*'], ['GRP CDT**'], ['GRP 284', 'fort']])}</div>
+      <div class="naut-dn">↓ GRP 284</div>
+      <div class="naut-row">${n('Chef secteur terre', [['GRP 284', 'fort'], ['633 / 673 / 614']])}${n('ERS ou VNM', [['GRP 284', 'fort'], ['VHF***', 'vhf']], 'eau')}${n('ERS ou VNM', [['GRP 284', 'fort'], ['VHF***', 'vhf']], 'eau')}</div>
+      <div class="naut-dn">↓ 633 / 673 / 614 (chef secteur terre)</div>
+      <div class="naut-row">${n('Agrès EP, VLHR…', [['633 / 673 / 614'], ['À la voix']])}${n('Agrès VSAB…', [['633 / 673 / 614'], ['SSU']])}</div></div>
+      <div class="naut-note"><p><b>*</b> GRP opérationnel de groupement : <b>269 / 283 / 270 / 273</b></p><p><b>**</b> GRP commandement à la demande du CODIS : <b>275</b></p>
+      <p><b>***</b> VHF pour contact suivant le cas : <b>CROSSA-Étel canal 16</b> · <b>Grand Port Maritime de Bordeaux canal 12</b></p></div>`);
+  }
+  if (nautOng === 'arm') {
+    h += carte('🚤 Armement des embarcations', `<div class="overflow-x-auto"><table class="naut-arm"><thead><tr><th rowspan="2"></th><th colspan="2">ERS(F)</th><th colspan="2">VNM</th></tr><tr><th>Armement</th><th>Action</th><th>Armement</th><th>Action</th></tr></thead><tbody>
+      <tr><th>Mode normal</th><td>2 agents*<br>1 COD 4<br>+ 1 SAV</td><td>Mise à l’eau du SAV possible pour <b>sauvetage de vie humaine uniquement</b></td><td>2 agents<br>1 SAV / COD 4 (formé VNM)<br>+ 1 SAV</td><td>Mise à l’eau des agents SAV <b>sans restriction</b> de sauvetage de vie humaine</td></tr>
+      <tr><th>Mode adapté</th><td colspan="2">2 agents<br>1 COD 4<br>+ 1 sapeur-pompier<br>Sauvetage réalisé <b>depuis l’embarcation</b></td><td colspan="2" class="vide">Pas de mode adapté</td></tr>
+      <tr><th>Remarque</th><td colspan="2">* Un SAV supplémentaire permet la mise à l’eau des agents SAV sans restriction de sauvetage de vie humaine.</td><td colspan="2" class="vide"></td></tr></tbody></table></div>
+      <div class="naut-info">⚠️ Engagement d’une <b>2e embarcation</b> possible (pour sécuriser la 1re en cas de navigation difficile) à la demande du COS, du référent nautique à l’appel ou à l’initiative du CTA-CODIS.</div>`);
+  }
+  if (nautOng === 'vhf') {
+    const z = (col, ca, t, d) => `<div class="naut-z" style="--c:${col}"><div class="naut-f" style="font-size:24px">VHF ${ca}</div><div class="naut-n">${t}</div><div class="text-sm text-ink-500 mt-1">${d}</div></div>`;
+    h += carte('🗺️ Secteurs VHF de la Gironde', `<div class="naut-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+        ${z('#d2352b', 16, 'CROSSA-Étel', 'Océan, bassin d’Arcachon (secteurs A / B) et aval de l’estuaire jusqu’à la limite ①.')}
+        ${z('#1d5fd1', 12, 'Grand Port Maritime de Bordeaux', 'Estuaire et Garonne depuis Pauillac / Blaye ② jusqu’à Bordeaux.')}
+        ${z('#1f8a4c', 9, 'VNF', 'Garonne amont : <b>Cadillac</b>, Saint-Macaire, Langon.')}</div>
+      <div class="naut-info mt-3">📍 <b>CIS Cadillac-Béguey</b> : secteur <b>VHF canal 9 (VNF)</b>, équipé d’une VHF portative.</div>
+      <a href="nautique-carte.jpg" target="_blank" rel="noopener"><img src="nautique-carte.jpg" alt="Carte des secteurs nautiques et canaux VHF de la Gironde" loading="lazy" class="naut-carte"></a>
+      <p class="text-xs text-ink-500 mt-1">Touchez la carte pour l’agrandir. ◉ foncé : VHF fixe · ◉ vert : VHF portative.</p>`);
+  }
+  if (nautOng === 'proc') h += carte('🧭 Sauvetage bateau à passagers — phase réflexe (COD 4 de la 1re embarcation)', ed
       ? `<p class="text-xs text-ink-500 mb-1">Une étape par ligne.</p><textarea class="sel" rows="10" style="width:100%" oninput="nautEd.proc=this.value.split('\\n').map(x=>x.trim()).filter(Boolean)">${esc(c.proc.join('\n'))}</textarea>`
-      : `<ol class="naut-proc">${c.proc.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`}</div>
-    <div class="card p-4 naut-enc"><h3 class="font-semibold text-lg mb-3">🌊 Types d’intervention</h3>${ed
+      : `<ol class="naut-proc">${c.proc.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="naut-info rouge mt-3">💡 Le compte rendu au CODIS est essentiel à une bonne coordination de l’opération.</div>`, 'naut-enc');
+  if (nautOng === 'types') h += carte('🌊 Types d’intervention', ed
       ? c.types.map((x, i) => `<div class="naut-type"><div class="flex gap-1"><input class="sel font-semibold" style="flex:1" value="${esc(x.n)}" placeholder="Type d’intervention" oninput="nautEd.types[${i}].n=this.value"><button class="btn btn-light" style="padding:4px 8px" onclick="nautBouge('types',${i},-1)">↑</button><button class="btn btn-light" style="padding:4px 8px" onclick="nautBouge('types',${i},1)">↓</button><button class="btn btn-light" style="padding:4px 8px;color:#b91c1c" onclick="nautEd.types.splice(${i},1);ouvrirNautique()">✕</button></div>
           <textarea class="sel mt-1" rows="2" style="width:100%" placeholder="Points clés, moyens, consignes" oninput="nautEd.types[${i}].d=this.value">${esc(x.d || '')}</textarea></div>`).join('') + '<button class="btn btn-light mt-2" onclick="nautEd.types.push({n:\'\',d:\'\'});ouvrirNautique()">+ Ajouter un type</button>'
-      : c.types.map(x => `<details class="naut-type"><summary>${esc(x.n)}</summary>${x.d ? `<p class="text-sm mt-1">${esc(x.d)}</p>` : ''}</details>`).join('')}</div></div>`;
+      : c.types.map(x => `<details class="naut-type"><summary>${esc(x.n)}</summary>${x.d ? `<p class="text-sm mt-1">${esc(x.d)}</p>` : ''}</details>`).join(''), 'naut-enc');
   $('ot-page').innerHTML = h;
 }
 function nautBouge(k, i, d){ const L = nautEd[k], j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; ouvrirNautique(); }
 function nautSauver(){
   if (!isAdminU() || !nautEd) return;
-  const c = {freq: nautEd.freq.filter(x => x.f || x.n).map(x => Object.assign(x.t ? {t: x.t} : {}, {f: x.t ? String(x.f).trim() : String(x.f).trim().replace(',', '.'), n: String(x.n).trim(), d: String(x.d || '').trim(), c: x.c || 'bleu'})),
+  const c = {v: 2, freq: nautEd.freq.filter(x => x.f || x.n).map(x => Object.assign(x.t ? {t: x.t} : {}, {f: x.t ? String(x.f).trim() : String(x.f).trim().replace(',', '.'), n: String(x.n).trim(), d: String(x.d || '').trim(), c: x.c || 'bleu'})),
     proc: nautEd.proc.filter(Boolean), types: nautEd.types.filter(x => x.n && x.n.trim()).map(x => ({n: x.n.trim(), d: String(x.d || '').trim()}))};
   data.menus = data.menus || {labels: {}, vis: {}, custom: []}; data.menus.nautique = c; saveData(); nautEd = null; showToast('Outil nautique enregistré pour tout le centre'); ouvrirNautique();
 }
