@@ -214,6 +214,7 @@ button.naut-t:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,33,
 .naut-nat{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}.naut-nat thead th{background:#0f4c5c;color:#fff;text-align:left;padding:9px 11px;font-family:Oswald,sans-serif;font-weight:500;position:sticky;top:0}.naut-nat tbody th{width:34%;text-align:left;padding:9px 11px;font-weight:700;color:var(--ink);background:#eef5f6;border-bottom:1px solid #d6e4e6;vertical-align:top}.naut-nat td{padding:8px 11px;border-bottom:1px solid #e3eaec;vertical-align:top}
 .naut-moy{padding:2px 0;line-height:1.45}.naut-moy+.naut-moy{border-top:1px dashed #e3eaec;padding-top:4px;margin-top:2px}.naut-zl{display:inline-block;font-size:11.5px;font-weight:700;color:#0f4c5c;background:#dcecee;border-radius:6px;padding:1px 7px;margin-right:6px}.naut-moy i{font-style:normal;color:#9aa3b5;padding:0 2px}
 .naut-z{border:1px solid var(--bord);border-top:5px solid var(--c);border-radius:14px;padding:14px;background:#fff}.naut-z .naut-f{color:var(--c)}.naut-carte{display:block;width:100%;max-width:560px;margin:14px auto 0;border-radius:12px;border:1px solid var(--bord)}
+.fpdf label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:#4b5263}.fpdf input[type=checkbox]{width:18px;height:18px;accent-color:var(--rouge)}
 .sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sheet-grid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:14px;background:#f4f6fa;border:1px solid transparent;font-size:12.5px;font-weight:500;color:var(--ink);text-align:center;line-height:1.2}
 .sheet-grid button .i{width:24px;height:24px;color:var(--ink-2)}
@@ -1024,6 +1025,7 @@ nav.sticky{box-shadow:0 2px 8px rgba(20,33,61,.06)}
           <div class="flex gap-2 flex-wrap items-center">
             <label class="text-sm text-ink-500">Année</label>
             <select id="form-annee" class="sel" onchange="formAnnee = +this.value; renderFormation()"></select>
+            <button id="form-pdf-btn" class="btn btn-light hidden" onclick="fpdfOuvrir()" title="Extraction PDF : heures effectuées, validé ou non, formateurs">📄 Extraction PDF</button>
             <button id="form-xls-btn" class="btn btn-light hidden" onclick="exportFormationXlsx()" title="Récapitulatif Excel de l’avancement de chaque agent, trié par nom">⬇ Récapitulatif Excel</button>
             <button id="form-add-btn" class="btn btn-red hidden" onclick="openSeanceModal()">+ Saisir une séance</button>
           </div>
@@ -1540,6 +1542,19 @@ nav.sticky{box-shadow:0 2px 8px rgba(20,33,61,.06)}
 </div>
 
 <!-- ===== Modal créneau ===== -->
+<div id="fpdf-modal" class="modal hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-box" style="max-width:480px">
+    <div class="modal-head"><h3>Extraction PDF – heures de formation</h3><p>Heures effectuées, validé ou non, et formateurs, pour chaque agent inscrit.</p></div>
+    <div class="p-4 space-y-3 fpdf">
+      <label>Formation<select id="fpdf-comp" class="sel w-full"></select></label>
+      <label>Année<select id="fpdf-an" class="sel w-full"></select></label>
+      <label>Agents<select id="fpdf-f" class="sel w-full"><option value="">Tous les agents inscrits</option><option value="ok">Validés uniquement</option><option value="ko">Non validés uniquement</option></select></label>
+      <label class="flex items-center gap-2" style="flex-direction:row"><input type="checkbox" id="fpdf-det" checked> Ajouter le détail des séances</label>
+      <label class="flex items-center gap-2" style="flex-direction:row"><input type="checkbox" id="fpdf-fo" checked> Ajouter le bilan par formateur</label>
+      <div class="flex gap-2 justify-end"><button class="btn btn-light" onclick="$('fpdf-modal').classList.add('hidden')">Annuler</button><button class="btn btn-red" onclick="fpdfGenerer()">📄 Générer le PDF</button></div>
+    </div>
+  </div>
+</div>
 <div id="acc-modal" class="modal hidden" onclick="if(event.target===this)this.classList.add('hidden')">
   <div class="modal-box" style="max-width:520px">
     <div class="modal-head"><h3 id="acc-titre">Accès</h3><p>Cochez les agents qui auront cet outil (onglet et récapitulatif du tableau de bord).</p></div>
@@ -3229,7 +3244,7 @@ function renderFormation(){
   const gest = isFormateur(), comps = data.formation.competences;
   if (!formComp || !compByCode(formComp)) formComp = (comps.find(c => c.participants.length) || comps[0] || {}).code || null;
   $('form-add-btn').classList.toggle('hidden', !gest || !formComp);
-  $('form-xls-btn').classList.toggle('hidden', !peutExporterFormation());
+  $('form-xls-btn').classList.toggle('hidden', !peutExporterFormation()); $('form-pdf-btn').classList.toggle('hidden', !peutExporterFormation());
   $('form-comps').classList.toggle('hidden', !gest);
   $('form-sub').textContent = gest ? 'Vous pouvez saisir les heures (profil ' + ROLE_LBL[roleOf(currentUser)].toLowerCase() + ').' : 'Votre progression. Seuls les formateurs conduite saisissent les heures.';
   $('form-comps').innerHTML = comps.map(c => `<button class="comp-tab ${c.code === formComp ? 'on' : ''}" onclick="formComp='${c.code}'; formAgent=null; renderFormation()">${esc(c.nom || c.code)} <span class="n">${c.participants.length} agent${c.participants.length > 1 ? 's' : ''}</span></button>`).join('')
@@ -5941,6 +5956,99 @@ async function exportFormationXlsx(){
   wb.Workbook = {Views: [{activeTab: 1}]};
   XLSX.writeFile(wb, `Formation_recapitulatif_${an}_${todayISO()}.xlsx`);
   showToast('Récapitulatif formation ' + an + ' téléchargé');
+}
+// ---- Extraction PDF formation (COD 4 par défaut) ----
+function fpdfOuvrir(){
+  if (!peutExporterFormation()) return;
+  const comps = data.formation.competences, def = (comps.find(c => /cod\s*4/i.test(c.code + ' ' + (c.nom || ''))) || compByCode(formComp) || comps[0] || {}).code;
+  $('fpdf-comp').innerHTML = comps.map(c => `<option value="${esc(c.code)}" ${c.code === def ? 'selected' : ''}>${esc(c.nom || c.code)}</option>`).join('');
+  $('fpdf-an').innerHTML = formYears().map(y => `<option ${y === (formAnnee || +todayISO().slice(0, 4)) ? 'selected' : ''}>${y}</option>`).join('');
+  $('fpdf-modal').classList.remove('hidden');
+}
+function fpdfDonnees(code, an, filtre){
+  const c = compByCode(code); if (!c) return null;
+  const lignes = sortedParticipants(c).map(p => {
+    const a = agentById(p.id), st = agentStats(c, an, p.id);
+    const fo = [...new Set(st.ss.map(s => s.formateurId).filter(x => x != null && x !== '' && +x !== p.id).map(x => nomA(x)))].sort((x, y) => x.localeCompare(y, 'fr'));
+    return {a, p, st, ok: st.statut === 'done', fo};
+  }).sort((x, y) => agentName(x.a).localeCompare(agentName(y.a), 'fr'));
+  const vis = lignes.filter(l => !filtre || (filtre === 'ok') === l.ok);
+  const ss = seancesOf(code, an).filter(s => agentById(s.agentId)), F = {};
+  ss.forEach(s => { if (s.formateurId == null || s.formateurId === '') return; const k = +s.formateurId; const f = F[k] = F[k] || {id: k, h: 0, n: 0, st: new Set()}; f.h += +s.heures || 0; f.n++; f.st.add(s.agentId); });
+  sortedParticipants(c).filter(p => p.role === 'Formateur').forEach(p => { F[p.id] = F[p.id] || {id: p.id, h: 0, n: 0, st: new Set()}; });
+  const forms = Object.values(F).map(f => Object.assign(f, {nom: nomA(f.id), insc: participantRole(c, f.id) === 'Formateur'})).sort((x, y) => y.h - x.h || x.nom.localeCompare(y.nom, 'fr'));
+  return {c, lignes, vis, ss, forms};
+}
+async function fpdfGenerer(){
+  const code = $('fpdf-comp').value, an = +$('fpdf-an').value, filtre = $('fpdf-f').value, det = $('fpdf-det').checked, avecFo = $('fpdf-fo').checked;
+  const D = fpdfDonnees(code, an, filtre); if (!D) return showToast('Formation introuvable');
+  try { if (!(window.jspdf && window.jspdf.jsPDF)) await ariScript(ARI_LIB.pdf[1]); } catch (e) { return showToast(e.message); }
+  const T = v => String(v == null ? '' : v).replace(/[’‘]/g, "'").replace(/[“”«»]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/[\u202f\u00a0]/g, ' ').replace(/[^\x00-\xff€]/g, '');
+  const pdf = new jspdf.jsPDF({orientation: 'l', unit: 'mm', format: 'a4'}), W = 297, H = 210, M = 12;
+  const NAVY = [20, 33, 61], ROUGE = [200, 32, 38], VERT = [31, 122, 61], GRIS = [107, 115, 135];
+  const nomC = D.c.nom || D.c.code, obj = +D.c.objectif || 0;
+  let y = M;
+  const pied = () => { const n = pdf.getNumberOfPages(); for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(...GRIS);
+    pdf.text(T(`CIS Cadillac-Béguey · ${nomC} ${an} · édité le ${new Date().toLocaleString('fr-FR')} par ${agentName(currentUser)}`), M, H - 6); pdf.text(`Page ${i} / ${n}`, W - M, H - 6, {align: 'right'}); } };
+  const titre = (t, sous) => { pdf.setFillColor(...NAVY); pdf.rect(0, 0, W, 22, 'F'); pdf.setFillColor(...ROUGE); pdf.rect(0, 22, W, 1.2, 'F');
+    pdf.setTextColor(255); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(16); pdf.text(T(t), M, 11); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9.5); pdf.text(T(sous), M, 17.5); y = 30; };
+  const section = t => { if (y > H - 40) { pdf.addPage(); y = M + 4; } pdf.setTextColor(...NAVY); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(12); pdf.text(T(t), M, y); pdf.setDrawColor(...ROUGE); pdf.setLineWidth(.6); pdf.line(M, y + 1.6, M + 30, y + 1.6); y += 6; };
+  // cols : [titre, largeur, align, fonction de style(cellule, ligne) -> {fill, color, bold}]
+  const tableau = (cols, rows) => {
+    const tot = cols.reduce((t, c) => t + c[1], 0), k = (W - 2 * M) / tot, ws = cols.map(c => c[1] * k), lh = 4.2;
+    const entete = () => { pdf.setFillColor(...NAVY); pdf.rect(M, y, W - 2 * M, 7, 'F'); pdf.setTextColor(255); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.5);
+      let x = M; cols.forEach((c, i) => { pdf.text(T(c[0]), c[2] === 'r' ? x + ws[i] - 2 : c[2] === 'c' ? x + ws[i] / 2 : x + 2, y + 4.7, {align: c[2] === 'r' ? 'right' : c[2] === 'c' ? 'center' : 'left'}); x += ws[i]; }); y += 7; };
+    entete();
+    rows.forEach((r, ri) => {
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5);
+      const parts = r.map((v, i) => pdf.splitTextToSize(T(v), ws[i] - 4)), h = Math.max(6, Math.max(...parts.map(p => p.length)) * lh + 2);
+      if (y + h > H - 12) { pdf.addPage(); y = M; entete(); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5); }
+      if (ri % 2) { pdf.setFillColor(244, 246, 250); pdf.rect(M, y, W - 2 * M, h, 'F'); }
+      let x = M;
+      cols.forEach((c, i) => {
+        const sty = c[3] ? c[3](r[i], r) || {} : {};
+        if (sty.fill) { pdf.setFillColor(...sty.fill); pdf.roundedRect(x + 1, y + 1, ws[i] - 2, h - 2, 1.2, 1.2, 'F'); }
+        pdf.setTextColor(...(sty.color || [33, 37, 41])); pdf.setFont('helvetica', sty.bold ? 'bold' : 'normal');
+        const tx = c[2] === 'r' ? x + ws[i] - 2 : c[2] === 'c' ? x + ws[i] / 2 : x + 2;
+        pdf.text(parts[i], tx, y + 4.3, {align: c[2] === 'r' ? 'right' : c[2] === 'c' ? 'center' : 'left'}); x += ws[i];
+      });
+      pdf.setDrawColor(222, 226, 232); pdf.setLineWidth(.2); pdf.line(M, y + h, W - M, y + h); y += h;
+    });
+    y += 5;
+  };
+  const filtreTxt = filtre === 'ok' ? ' · validés uniquement' : filtre === 'ko' ? ' · non validés uniquement' : '';
+  titre(`Formation ${nomC} - heures ${an}`, `CIS Cadillac-Béguey · objectif ${fmtH(obj)} h par agent${filtreTxt}`);
+  // Synthèse
+  const L = D.lignes, nOk = L.filter(l => l.ok).length, totH = L.reduce((t, l) => t + l.st.faites, 0);
+  const kp = [['Agents inscrits', L.length], ['Validés', nOk + ' / ' + L.length], ['Non validés', L.length - nOk], ['Heures effectuées', fmtH(totH) + ' h'], ['Heures restantes', fmtH(L.reduce((t, l) => t + l.st.rest, 0)) + ' h'], ['Formateurs', D.forms.length]];
+  const kw = (W - 2 * M - 5 * 4) / 6;
+  kp.forEach(([l, v], i) => { const x = M + i * (kw + 4); pdf.setFillColor(244, 246, 250); pdf.setDrawColor(222, 226, 232); pdf.roundedRect(x, y, kw, 17, 2, 2, 'FD');
+    pdf.setTextColor(...(i === 1 ? VERT : i === 2 ? ROUGE : NAVY)); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(15); pdf.text(T(v), x + 4, y + 8.5);
+    pdf.setTextColor(...GRIS); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.text(T(l), x + 4, y + 14); });
+  y += 24;
+  section(`Heures par agent (${D.vis.length})`);
+  const valSt = v => /^OUI/.test(v) ? {fill: [222, 242, 228], color: VERT, bold: true} : {fill: [253, 232, 230], color: ROUGE, bold: true};
+  tableau([['Agent', 44], ['Fonction', 20], ['Effectuées', 19, 'r', () => ({bold: true})], ['Objectif', 16, 'r'], ['Restantes', 17, 'r'], ['Jour / nuit', 20, 'c'], ['Séances', 14, 'c'], ['Dernière', 19, 'c'], ['%', 14, 'r'], ['Validé', 18, 'c', valSt], ['Formateur(s)', 61]],
+    D.vis.map(l => [agentName(l.a), l.p.role === 'Formateur' ? 'Formateur' : 'Stagiaire', fmtH(l.st.faites) + ' h', fmtH(l.st.obj) + ' h', l.st.rest ? fmtH(l.st.rest) + ' h' : '-', fmtH(l.st.jour) + ' / ' + fmtH(l.st.nuit), l.st.nb, l.st.derniere ? frDate(l.st.derniere) : '-', l.st.pct + '%', l.ok ? 'OUI' : 'NON', l.fo.join(', ') || (!l.st.nb ? '-' : l.p.role === 'Formateur' ? 'lui-même (formateur)' : 'non renseigné')]));
+  if (!D.vis.length) { pdf.setTextColor(...GRIS); pdf.setFontSize(10); pdf.text('Aucun agent pour ce filtre.', M, y); y += 8; }
+  if (avecFo) {
+    section(`Formateurs (${D.forms.length})`);
+    tableau([['Formateur', 60], ['Inscrit formateur', 30, 'c'], ['Heures encadrées', 30, 'r', () => ({bold: true})], ['Séances', 22, 'c'], ['Agents', 22, 'c'], ['Agents encadrés', 124]],
+      D.forms.map(f => [f.nom, f.insc ? 'Oui' : 'Non', fmtH(f.h) + ' h', f.n, f.st.size, [...f.st].map(nomA).sort((a, b) => a.localeCompare(b, 'fr')).join(', ') || '-']));
+  }
+  if (det) {
+    const ids = new Set(D.vis.map(l => l.p.id)), S = D.ss.filter(s => ids.has(s.agentId)).sort((a, b) => nomA(a.agentId).localeCompare(nomA(b.agentId), 'fr') || String(a.date || '').localeCompare(String(b.date || '')));
+    section(`Détail des séances (${S.length})`);
+    tableau([['Date', 20, 'c'], ['Agent', 44], ['Fonction', 20], ['Heures', 16, 'r', () => ({bold: true})], ['Cond.', 15, 'c'], ['Type', 46], ['Lieu', 30], ['Formateur', 40], ['Commentaire', 55]],
+      S.map(s => [s.date ? frDate(s.date) : 'sans date', nomA(s.agentId), s.fonction || '', fmtH(s.heures) + ' h', s.conditions || '', s.type || '', s.lieu || '', s.formateurId ? nomA(s.formateurId) : '', s.commentaire || '']));
+  }
+  // Signature
+  if (y > H - 34) { pdf.addPage(); y = M + 4; }
+  pdf.setDrawColor(200, 205, 214); pdf.setLineWidth(.3); pdf.setTextColor(...GRIS); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9);
+  [['Le responsable formation', M], ['Le chef de centre', W / 2 + 10]].forEach(([t, x]) => { pdf.text(T(t), x, y + 4); pdf.rect(x, y + 6, W / 2 - M - 10, 18); });
+  pied();
+  pdf.save(`Formation_${String(D.c.code).replace(/\W+/g, '')}_${an}_${todayISO()}.pdf`);
+  $('fpdf-modal').classList.add('hidden'); showToast('PDF ' + nomC + ' ' + an + ' téléchargé');
 }
 function nomA(id){ const a = agentById(+id); return a ? agentName(a) : (id == null || id === '' ? '' : '#' + id); }
 function dateFr(d){ return d ? new Date(String(d).length === 10 ? d + 'T12:00:00' : d).toLocaleDateString('fr-FR') : ''; }
