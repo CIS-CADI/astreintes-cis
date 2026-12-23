@@ -215,7 +215,7 @@ button.naut-t:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,33,
 .naut-moy{padding:2px 0;line-height:1.45}.naut-moy+.naut-moy{border-top:1px dashed #e3eaec;padding-top:4px;margin-top:2px}.naut-zl{display:inline-block;font-size:11.5px;font-weight:700;color:#0f4c5c;background:#dcecee;border-radius:6px;padding:1px 7px;margin-right:6px}.naut-moy i{font-style:normal;color:#9aa3b5;padding:0 2px}
 .naut-z{border:1px solid var(--bord);border-top:5px solid var(--c);border-radius:14px;padding:14px;background:#fff}.naut-z .naut-f{color:var(--c)}.naut-carte{display:block;width:100%;max-width:560px;margin:14px auto 0;border-radius:12px;border:1px solid var(--bord)}
 .fpdf label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:#4b5263}.fpdf input[type=checkbox]{width:18px;height:18px;accent-color:var(--rouge)}
-#flammes{position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483000;pointer-events:none;transition:opacity .85s ease}#flammes.fl-out{opacity:0}
+#flammes{position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483000;pointer-events:none;animation:flIn .45s ease-out both;transition:opacity 1.2s ease}#flammes.fl-out{opacity:0}@keyframes flIn{from{opacity:0}to{opacity:1}}
 .sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sheet-grid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:14px;background:#f4f6fa;border:1px solid transparent;font-size:12.5px;font-weight:500;color:var(--ink);text-align:center;line-height:1.2}
 .sheet-grid button .i{width:24px;height:24px;color:var(--ink-2)}
@@ -2103,27 +2103,30 @@ function flammesDemarrer(){
   g.fillStyle = rg; g.fillRect(0, 0, 128, 128);
   const P = [], N = Math.round(Math.min(420, Math.max(180, innerWidth * .35))), t0 = performance.now();
   FL = {cv, fin: 0, pret: false, t0};
-  const nais = (t, haut) => ({x: Math.random() * W, y: H + 20 + Math.random() * 40, vx: (Math.random() - .5) * .6, vy: -(2.2 + Math.random() * 3.2) * (1 + haut), r: 30 + Math.random() * 60 * (1 + haut), v: 0, max: 50 + Math.random() * 60, ph: Math.random() * 6.28});
+  // embrasement depuis le centre : les flammes naissent sur un front qui s'élargit en cercle
+  const nais = (t, haut) => { const a = Math.random() * 6.283, R = Math.hypot(W, H) * .62 * haut * (.25 + .75 * Math.random()), sp = 1.2 + Math.random() * 2.6;
+    return {x: W / 2 + Math.cos(a) * R, y: H / 2 + Math.sin(a) * R * .85, vx: Math.cos(a) * sp * (.6 + haut), vy: Math.sin(a) * sp * (.6 + haut) - (1.4 + Math.random() * 2.2),
+      r: 18 + Math.random() * 40 * (1 + 1.3 * haut), v: 0, max: 40 + Math.random() * 50, ph: Math.random() * 6.28}; };
   const pas = now => {
     if (!FL) return;
-    const t = (now - t0) / 1000, monte = Math.min(1, t / 1.3), haut = monte * monte;
-    // fond qui s'assombrit puis rougeoie
+    const t = (now - t0) / 1000, monte = Math.min(1, t / 1.4), haut = monte * (2 - monte);
     ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = `rgba(${Math.round(20 + 50 * haut)},${Math.round(4 + 6 * haut)},0,${.35 + .4 * monte})`; ctx.fillRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'lighter';
-    const voulu = Math.round(N * (.35 + .65 * monte)); while (P.length < voulu) P.push(nais(t, haut));
-    for (let i = P.length - 1; i >= 0; i--) {
-      const q = P[i]; q.v++; q.x += q.vx + Math.sin(q.ph + q.v * .09) * 1.1; q.y += q.vy * (1 + haut * 1.6); q.r *= .985;
-      const vie = q.v / (q.max * (1 + 1.6 * haut)); if (vie >= 1 || q.r < 4) { P[i] = nais(t, haut); continue; }
-      ctx.globalAlpha = Math.max(0, Math.min(1, (1 - vie) * 1.15)) * (.55 + .45 * monte);
-      ctx.drawImage(sp, q.x - q.r, q.y - q.r * 1.35, q.r * 2, q.r * 2.7);
+    ctx.fillStyle = `rgba(${Math.round(18 + 52 * haut)},${Math.round(3 + 7 * haut)},0,${.3 + .4 * monte})`; ctx.fillRect(0, 0, W, H);
+    // cœur incandescent au centre qui grandit
+    const rc = Math.max(10, Math.hypot(W, H) * .55 * haut), cg = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, rc);
+    cg.addColorStop(0, `rgba(255,230,150,${.55 * monte})`); cg.addColorStop(.5, `rgba(255,110,20,${.35 * monte})`); cg.addColorStop(1, 'rgba(120,10,0,0)');
+    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = cg; ctx.fillRect(0, 0, W, H);
+    const voulu = Math.round(N * (.3 + .7 * monte)); while (P.length < voulu) P.push(nais(t, haut));
+    for (let k = P.length - 1; k >= 0; k--) {
+      const q = P[k]; q.v++; q.x += q.vx + Math.sin(q.ph + q.v * .1) * .9; q.y += q.vy; q.vy -= .03; q.r *= .986;
+      const vie = q.v / q.max; if (vie >= 1 || q.r < 4) { P[k] = nais(t, haut); continue; }
+      ctx.globalAlpha = Math.max(0, Math.min(1, (1 - vie) * 1.2)) * (.5 + .5 * monte);
+      ctx.drawImage(sp, q.x - q.r, q.y - q.r * 1.4, q.r * 2, q.r * 2.8);
     }
     ctx.globalAlpha = 1;
-    // braises
-    for (let k = 0; k < 6 * monte; k++) { ctx.fillStyle = `rgba(255,${180 + Math.random() * 60 | 0},80,${Math.random()})`; ctx.fillRect(Math.random() * W, H - Math.random() * H * haut, 2, 2); }
-    // éclair d'embrasement au sommet de la montée
-    if (t > 1.15 && t < 1.7) { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(255,190,90,${.28 * (1 - Math.abs(t - 1.4) / .3)})`; ctx.fillRect(0, 0, W, H); }
-    if (FL.pret && !FL.fin && t > 2) { FL.fin = now; cv.classList.add('fl-out'); setTimeout(flammesStop, 900); }
+    for (let k = 0; k < 8 * monte; k++) { const a = Math.random() * 6.283, d = Math.random() * rc; ctx.fillStyle = `rgba(255,${180 + Math.random() * 60 | 0},80,${Math.random()})`; ctx.fillRect(W / 2 + Math.cos(a) * d, H / 2 + Math.sin(a) * d, 2, 2); }
+    if (t > 1.2 && t < 1.8) { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(255,190,90,${.3 * (1 - Math.abs(t - 1.5) / .3)})`; ctx.fillRect(0, 0, W, H); }
+    if (FL.pret && !FL.fin && t > 2.1) { FL.fin = now; cv.classList.add('fl-out'); setTimeout(flammesStop, 1300); }
     if (t > 9) flammesStop();
     FL.raf = requestAnimationFrame(pas);
   };
