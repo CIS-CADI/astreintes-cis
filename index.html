@@ -224,6 +224,7 @@ button.naut-t:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,33,
 .sv .eqc{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:900;font-size:17px;letter-spacing:.06em;padding:6px 2px;background:#fff}
 .sv td.nm{text-align:left;padding:5px 8px;font-weight:700;position:sticky;left:0;background:#fff;z-index:1;min-width:170px}.sv td.c{min-width:66px;padding:5px 4px;cursor:default}.sv td.c.gest{cursor:pointer}.sv td.c.gest:hover{outline:2px solid #2f5597;outline-offset:-2px}
 .sv tr.eq-deb>td{border-top:4px solid #1f3864}.sv tr.eq-deb>td.eqc{border-top:0;border-bottom:4px solid #1f3864}.sv tbody tr:last-child>td{border-bottom:4px solid #1f3864}
+.sv td.c.zero{color:#a3abbb}.sv td.c.d{color:#8a93a6}
 .sv td.c.ok{background:#dff3e4;color:#1f7a3d;font-weight:700}.sv td.c.run{background:#fff1dc;color:#9a5b00;font-weight:600}.sv td.c.d{color:#4b5263;font-size:11.5px}.sv tr.moi td{background:#fffbe6}.sv td.c small{display:block;font-size:10px;opacity:.75}
 .cond-info{border-radius:10px;background:#f4f6fa;padding:10px 12px;font-size:13.5px}.cond-info table{width:100%;font-size:12.5px;margin-top:6px}.cond-info td{padding:2px 4px;border-top:1px solid #e3e7ee}
 .sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -3389,7 +3390,7 @@ function renderSuivi(gest){
   let n = 0;
   const corps = grp.map(([e, L]) => L.map((a, i) => { n++;
     return `<tr class="${a.id === currentUser.id ? 'moi' : ''}${i === 0 && n > 1 ? ' eq-deb' : ''}">${i === 0 ? `<td class="eqc" rowspan="${L.length}" style="color:${SUIVI_EQ[e][1]}">${SUIVI_EQ[e][0]}</td>` : ''}<td class="nm">${esc(agentName(a))}</td>${cols.map(k => { const v = suiviCell(k, a.id, an), cl = gest ? ' gest' : '', on = gest ? ` onclick="condOuvrir(${a.id},'${k.code}')" title="Saisir des heures ${esc(k.nom)}"` : '';
-      return `<td class="c d${cl} ${v.st}"${on}>${v.d ? shortDate(v.d) : ''}${v.ss.length > 1 ? `<small>${v.ss.length} séances</small>` : ''}</td><td class="c${cl} ${v.st}"${on}>${v.h ? fmtH(v.h).replace(',0', '') : ''}${k.obj && v.h ? `<small>/ ${fmtH(k.obj).replace(',0', '')} h</small>` : ''}</td>`; }).join('')}</tr>`; }).join('')).join('');
+      return `<td class="c d${cl} ${v.st}"${on}>${v.d ? shortDate(v.d) : v.ss.length ? 'sans date' : '-'}${v.ss.length > 1 ? `<small>${v.ss.length} séances</small>` : ''}</td><td class="c${cl} ${v.st}${v.h ? '' : ' zero'}"${on}>${fmtH(v.h).replace(',0', '')}${k.obj && v.h ? `<small>/ ${fmtH(k.obj).replace(',0', '')} h</small>` : ''}</td>`; }).join('')}</tr>`; }).join('')).join('');
   const ent = `<thead><tr class="t1"><th colspan="${2 + cols.length * 2}">TABLEAU DE SUIVI MULTI-FORMATIONS ${an}</th></tr>
     <tr class="t2"><th colspan="2" style="text-align:left">LÉGENDE FORMATIONS :</th><th colspan="${cols.length * 2}">${esc(suiviLegende(cols))}</th></tr>
     <tr class="t3"><th colspan="2" style="background:#1f3864">AGENT</th>${cols.map((k, i) => `<th colspan="2" style="background:${alt(i)}">${esc(k.nom)}</th>`).join('')}</tr>
@@ -3481,7 +3482,7 @@ async function suiviPdf(mode){
     const t = SUIVI_EQ[e][0], tw = pdf.getTextWidth(t); if (tw < h - 2) pdf.text(t, x + w / 2 + 1.4, y + h / 2 + tw / 2, {angle: 90}); else pdf.text('E' + e, x + w / 2, y + h / 2 + 1, {align: 'center'}); };
   const piedP = () => { const n = pdf.getNumberOfPages(); for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(107, 115, 135);
     pdf.text(T(`CIS Cadillac-Béguey · suivi multi-formations ${an} · édité le ${new Date().toLocaleString('fr-FR')} par ${agentName(currentUser)}`), M, H - 4); pdf.text(`Page ${i} / ${n}`, W - M, H - 4, {align: 'right'}); } };
-  const val = (v, k, d) => d ? (v.d ? shortDate(v.d) : '') : (v.h ? fmtH(v.h).replace(',0', '') : '');
+  const val = (v, k, d) => d ? (v.d ? shortDate(v.d) : v.ss.length ? 'sans date' : '-') : fmtH(v.h).replace(',0', '');
   const sty = v => v.st === 'ok' ? {fill: C.ok, col: C.okT, b: 1} : v.st === 'run' ? {fill: C.run, col: C.runT, b: 1} : {fill: [255, 255, 255]};
   if (mode === 'tableau') {
     const grp = suiviGroupes(false), rh = 5.2; let y = entete(M), num = 0;
@@ -3492,7 +3493,7 @@ async function suiviPdf(mode){
         const part = L.slice(i0, i0 + place); eqBloc(M, y, wA, part.length * rh, e);
         const y0 = y, trait = yy => { pdf.setDrawColor(31, 56, 100); pdf.setLineWidth(1.1); pdf.line(M, yy, W - M, yy); };
         part.forEach(a => { num++; cell(M + wA, y, wB, rh, a.nom + ' ' + a.prenom, {fill: [255, 255, 255], b: 1, fs: 7.5, al: 'left', col: [33, 37, 41]});
-          cols.forEach((k, i) => { const v = suiviCell(k, a.id, an), s = sty(v); cell(xF(i), y, wD, rh, val(v, k, 1), Object.assign({}, s, {fs: 7, b: 0})); cell(xF(i) + wD, y, wH, rh, val(v, k, 0), Object.assign({}, s, {fs: 7.5})); }); y += rh; });
+          cols.forEach((k, i) => { const v = suiviCell(k, a.id, an), s = sty(v); cell(xF(i), y, wD, rh, val(v, k, 1), Object.assign({}, s, {fs: 7, b: 0})); cell(xF(i) + wD, y, wH, rh, val(v, k, 0), Object.assign({}, s, {fs: 7.5}, v.h ? {} : {col: [150, 158, 172], b: 0})); }); y += rh; });
         trait(y0); trait(y);
         i0 += part.length;
       }
