@@ -216,6 +216,15 @@ button.naut-t:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,33,
 .naut-z{border:1px solid var(--bord);border-top:5px solid var(--c);border-radius:14px;padding:14px;background:#fff}.naut-z .naut-f{color:var(--c)}.naut-carte{display:block;width:100%;max-width:560px;margin:14px auto 0;border-radius:12px;border:1px solid var(--bord)}
 .fpdf label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:#4b5263}.fpdf input[type=checkbox]{width:18px;height:18px;accent-color:var(--rouge)}
 #flammes{position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483000;pointer-events:none;animation:flIn .45s ease-out both;transition:opacity 1.2s ease}#flammes.fl-out{opacity:0}@keyframes flIn{from{opacity:0}to{opacity:1}}
+.fv-tab{padding:8px 14px;border-radius:999px;border:1px solid var(--bord);background:#fff;font-weight:600;font-size:14px}.fv-tab.on{background:#1f3864;border-color:#1f3864;color:#fff}
+.sv-wrap{overflow:auto;max-height:72vh;border-top:1px solid var(--bord)}.sv{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:1100px;width:100%}
+.sv th,.sv td{border-right:1px solid #c9d3e3;border-bottom:1px solid #c9d3e3;padding:0;text-align:center;white-space:nowrap}
+.sv thead tr.t1 th{background:#1f3864;color:#fff;font-size:15px;font-weight:700;padding:8px;letter-spacing:.03em}.sv thead tr.t2 th{background:#d9e2f3;color:#2c3e50;font-weight:700;padding:5px 8px;font-size:12px}
+.sv thead tr.t3 th{color:#fff;font-weight:800;font-size:13.5px;padding:7px 4px;position:sticky;top:0;z-index:3}.sv thead tr.t4 th{background:#2f5597;color:#fff;font-weight:700;font-size:11px;padding:4px;position:sticky;top:33px;z-index:3}
+.sv .eqc{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:900;font-size:17px;letter-spacing:.06em;padding:6px 2px;background:#fff}
+.sv td.nm{text-align:left;padding:5px 8px;font-weight:700;position:sticky;left:0;background:#fff;z-index:1;min-width:170px}.sv td.c{min-width:66px;padding:5px 4px;cursor:default}.sv td.c.gest{cursor:pointer}.sv td.c.gest:hover{outline:2px solid #2f5597;outline-offset:-2px}
+.sv td.c.ok{background:#dff3e4;color:#1f7a3d;font-weight:700}.sv td.c.run{background:#fff1dc;color:#9a5b00;font-weight:600}.sv td.c.d{color:#4b5263;font-size:11.5px}.sv tr.moi td{background:#fffbe6}.sv td.c small{display:block;font-size:10px;opacity:.75}
+.cond-info{border-radius:10px;background:#f4f6fa;padding:10px 12px;font-size:13.5px}.cond-info table{width:100%;font-size:12.5px;margin-top:6px}.cond-info td{padding:2px 4px;border-top:1px solid #e3e7ee}
 .sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sheet-grid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:14px;background:#f4f6fa;border:1px solid transparent;font-size:12.5px;font-weight:500;color:var(--ink);text-align:center;line-height:1.2}
 .sheet-grid button .i{width:24px;height:24px;color:var(--ink-2)}
@@ -1031,8 +1040,10 @@ nav.sticky{box-shadow:0 2px 8px rgba(20,33,61,.06)}
             <button id="form-add-btn" class="btn btn-red hidden" onclick="openSeanceModal()">+ Saisir une séance</button>
           </div>
         </div>
+        <div class="px-5 pt-3 flex gap-2 flex-wrap" id="form-vues"></div>
         <div class="px-5 py-3 flex gap-2 flex-wrap hidden" id="form-comps"></div>
       </div>
+      <div id="form-suivi" class="space-y-5"></div>
       <div id="form-moi"></div>
       <div id="form-gestion" class="space-y-5"></div>
     </section>
@@ -1692,6 +1703,34 @@ nav.sticky{box-shadow:0 2px 8px rgba(20,33,61,.06)}
 </div>
 
 <!-- ===== Modal séance de formation ===== -->
+<div id="cond-modal" class="modal hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-box" style="max-width:560px">
+    <div class="modal-head"><h3>Saisie de conduite</h3><p>Le formateur choisit la personne, l’emploi, la date et le temps de conduite : les heures s’ajoutent à son suivi.</p></div>
+    <div class="p-5 space-y-3">
+      <div class="grid grid-cols-2 gap-3">
+        <div class="col-span-2"><label class="block text-sm font-medium mb-1">Personne</label><select id="cond-agent" class="inp" onchange="condInfo()"></select></div>
+        <div><label class="block text-sm font-medium mb-1">Emploi</label><select id="cond-emploi" class="inp" onchange="condTypes();condInfo()"></select></div>
+        <div><label class="block text-sm font-medium mb-1">Date</label><input id="cond-date" type="date" class="inp" onchange="condInfo()"></div>
+        <div><label class="block text-sm font-medium mb-1">Temps de conduite (h)</label><input id="cond-h" type="number" min="0.5" max="24" step="0.5" class="inp" placeholder="ex. 2" oninput="condInfo()"></div>
+        <div><label class="block text-sm font-medium mb-1">Conditions</label><select id="cond-cond" class="inp"><option>Jour</option><option>Nuit</option></select></div>
+        <div><label class="block text-sm font-medium mb-1">Type</label><select id="cond-type" class="inp"></select></div>
+        <div><label class="block text-sm font-medium mb-1">Formateur</label><select id="cond-form" class="inp"></select></div>
+        <div class="col-span-2"><label class="block text-sm font-medium mb-1">Commentaire</label><input id="cond-com" class="inp" placeholder="facultatif"></div>
+      </div>
+      <div id="cond-info" class="cond-info"></div>
+      <div class="flex justify-end gap-2 pt-1"><button onclick="$('cond-modal').classList.add('hidden')" class="btn btn-light">Fermer</button><button onclick="condEnregistrer()" class="btn btn-red">Enregistrer les heures</button></div>
+    </div>
+  </div>
+</div>
+<div id="spdf-modal" class="modal hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-box" style="max-width:440px">
+    <div class="modal-head"><h3>Export PDF du suivi</h3><p>Même présentation que le tableau de suivi multi-formations.</p></div>
+    <div class="p-5 space-y-3 fpdf">
+      <label>Agent<select id="spdf-ag" class="sel w-full"></select></label>
+      <div class="flex gap-2 justify-end flex-wrap"><button class="btn btn-light" onclick="$('spdf-modal').classList.add('hidden')">Annuler</button><button class="btn btn-light" id="spdf-tab" onclick="suiviPdf('tableau')">📄 Tableau complet</button><button class="btn btn-red" onclick="suiviPdf('agent')">📄 Fiche(s) agent</button></div>
+    </div>
+  </div>
+</div>
 <div id="seance-modal" class="modal hidden">
   <div class="modal-box" style="max-width:560px">
     <div class="modal-head"><h3 id="seance-modal-title">Séance</h3></div>
@@ -3287,9 +3326,10 @@ function barHtml(pct){ return `<div class="bar ${pct >= 100 ? 'ok' : pct >= 50 ?
 function stBadge(st){ return `<span class="st st-${st}">${STATUTS[st]}</span>`; }
 function shortDate(d){ return d ? frDate(d).replace(/\/(\d\d)(\d\d)$/, '/$2') : ''; }
 
+let formVue = 'suivi', svQ = '';
 function renderFormation(){
   if (!currentUser) return;
-  const years = formYears();
+  const years = formYears(); if (!years.includes(+todayISO().slice(0, 4) + 1) && new Date().getMonth() >= 10) years.unshift(+todayISO().slice(0, 4) + 1);
   if (!formAnnee || !years.includes(formAnnee)) formAnnee = years.includes(+todayISO().slice(0, 4)) ? +todayISO().slice(0, 4) : years[0];
   $('form-annee').innerHTML = years.map(y => `<option value="${y}" ${y === formAnnee ? 'selected' : ''}>${y}</option>`).join('');
   const gest = isFormateur(), comps = data.formation.competences;
@@ -3300,8 +3340,187 @@ function renderFormation(){
   $('form-sub').textContent = gest ? 'Vous pouvez saisir les heures (profil ' + ROLE_LBL[roleOf(currentUser)].toLowerCase() + ').' : 'Votre progression. Seuls les formateurs conduite saisissent les heures.';
   $('form-comps').innerHTML = comps.map(c => `<button class="comp-tab ${c.code === formComp ? 'on' : ''}" onclick="formComp='${c.code}'; formAgent=null; renderFormation()">${esc(c.nom || c.code)} <span class="n">${c.participants.length} agent${c.participants.length > 1 ? 's' : ''}</span></button>`).join('')
     + `<button class="comp-tab add" onclick="addFormComp()">+ Compétence</button>`;
+  $('form-vues').innerHTML = [['suivi', '📋 Tableau de suivi'], ['comp', '📚 Détail par compétence']].map(([k, t]) => `<button class="fv-tab ${formVue === k ? 'on' : ''}" onclick="formVue='${k}';renderFormation()">${t}</button>`).join('');
+  const sv = formVue === 'suivi';
+  ['form-pdf-btn', 'form-xls-btn', 'form-add-btn'].forEach(i => { if (sv) $(i).classList.add('hidden'); });
+  $('form-comps').classList.toggle('hidden', !gest || sv);
+  $('form-suivi').innerHTML = sv ? renderSuivi(gest) : '';
+  if (sv) { $('form-moi').innerHTML = ''; $('form-gestion').innerHTML = ''; return; }
   renderFormationMoi(gest);
   $('form-gestion').innerHTML = gest && formComp ? renderFormationGestion(compByCode(formComp)) : '';
+}
+// ==================== TABLEAU DE SUIVI MULTI-FORMATIONS ====================
+const SUIVI_DEF = [
+  {code: 'COD0', nom: 'COD 0', obj: 4, leg: 'COD 0  2H Foad + 2H', types: ['FOAD', 'Conduite', 'Non précisé']},
+  {code: 'VSAVM', nom: 'VSAV M', obj: 3, leg: 'VSAV M 3h'},
+  {code: 'CCF', nom: 'COD CCF', obj: 8, leg: 'CCF 8h'},
+  {code: 'VLHR', nom: 'COD VLHR', obj: 0},
+  {code: 'COD1', nom: 'COD EP', obj: 4, leg: 'COD 1EP 4h'},
+  {code: 'CODMEA', nom: 'COD MEA', obj: 4, leg: 'COD MEA 4h'},
+  {code: 'COD4E', nom: 'COD 4 ÉTÉ', obj: 0, types: ['Navigation', 'Sauvetage / personne à l’eau', 'Remorquage', 'Cartographie / GPS', 'Exercice d’intervention', 'Non précisé']},
+  {code: 'COD4H', nom: 'COD 4 HIVER', obj: 0, types: ['Navigation', 'Sauvetage / personne à l’eau', 'Remorquage', 'Cartographie / GPS', 'Exercice d’intervention', 'Non précisé']}];
+const SUIVI_EQ = {1: ['EQUIPE 1', '#8496b0', [132, 150, 176]], 2: ['EQUIPE 2', '#7030a0', [112, 48, 160]], 3: ['EQUIPE 3', '#385623', [56, 86, 35]], 4: ['EQUIPE 4', '#00b050', [0, 176, 80]], 0: ['SANS ÉQUIPE', '#6b7387', [107, 115, 135]]};
+function suiviCols(){ return SUIVI_DEF.map(d => { const c = compByCode(d.code); return Object.assign({}, d, {c, obj: c ? +c.objectif || 0 : d.obj, nomC: c ? c.nom : d.nom}); }); }
+function suiviComp(code){
+  let c = compByCode(code); if (c) return c;
+  const d = SUIVI_DEF.find(x => x.code === code);
+  c = {code, nom: d ? d.nom : code, objectif: d ? d.obj : 0, participants: [], types: (d && d.types) || ['Conduite sur route', 'Conduite en situation d\'urgence', 'Manœuvres / maniabilité', 'Vérification / entretien du véhicule', 'Théorie', 'Non précisé']};
+  data.formation.competences.push(c); return c;
+}
+function suiviLegende(cols){ return cols.map(k => k.obj ? (k.leg && k.c && +k.c.objectif === k.obj ? k.leg : k.nom + ' ' + fmtH(k.obj).replace(',0', '') + 'h') : null).filter(Boolean).join('   |   '); }
+function suiviCell(k, aid, an){
+  const ss = seancesOf(k.code, an).filter(x => x.agentId === aid), h = ss.reduce((t, x) => t + (+x.heures || 0), 0), dd = ss.map(x => x.date).filter(Boolean).sort();
+  return {ss, h, d: dd.length ? dd[dd.length - 1] : '', st: k.obj && h >= k.obj ? 'ok' : h > 0 ? 'run' : ''};
+}
+function suiviGroupes(seul){
+  const L = (seul ? [currentUser] : activeAgents()).filter(a => a && a.id !== 99);
+  const G = {}; L.forEach(a => { const e = SUIVI_EQ[a.equipeNum] ? a.equipeNum : 0; (G[e] = G[e] || []).push(a); });
+  return [1, 2, 3, 4, 0].filter(e => G[e]).map(e => [e, G[e].sort((x, y) => agentName(x).localeCompare(agentName(y), 'fr'))]);
+}
+function renderSuivi(gest){
+  if (gest && SUIVI_DEF.some(d => !compByCode(d.code))) { SUIVI_DEF.forEach(d => suiviComp(d.code)); saveData(); }   // crée une fois les emplois du tableau (objectifs réglables dans « Détail par compétence »)
+  const an = formAnnee, cols = suiviCols(), q = svQ.trim().toLowerCase();
+  const grp = suiviGroupes(!gest).map(([e, L]) => [e, L.filter(a => !q || agentName(a).toLowerCase().includes(q))]).filter(([e, L]) => L.length);
+  const alt = i => i === 1 || i === 3 ? '#4a6f9c' : '#3a5f8a';
+  let n = 0;
+  const corps = grp.map(([e, L]) => L.map((a, i) => { n++;
+    return `<tr class="${a.id === currentUser.id ? 'moi' : ''}">${i === 0 ? `<td class="eqc" rowspan="${L.length}" style="color:${SUIVI_EQ[e][1]}">${SUIVI_EQ[e][0]}</td>` : ''}<td class="nm">${esc(agentName(a))}</td>${cols.map(k => { const v = suiviCell(k, a.id, an), cl = gest ? ' gest' : '', on = gest ? ` onclick="condOuvrir(${a.id},'${k.code}')" title="Saisir des heures ${esc(k.nom)}"` : '';
+      return `<td class="c d${cl} ${v.st}"${on}>${v.d ? shortDate(v.d) : ''}${v.ss.length > 1 ? `<small>${v.ss.length} séances</small>` : ''}</td><td class="c${cl} ${v.st}"${on}>${v.h ? fmtH(v.h).replace(',0', '') : ''}${k.obj && v.h ? `<small>/ ${fmtH(k.obj).replace(',0', '')} h</small>` : ''}</td>`; }).join('')}</tr>`; }).join('')).join('');
+  const ent = `<thead><tr class="t1"><th colspan="${2 + cols.length * 2}">TABLEAU DE SUIVI MULTI-FORMATIONS ${an}</th></tr>
+    <tr class="t2"><th colspan="2" style="text-align:left">LÉGENDE FORMATIONS :</th><th colspan="${cols.length * 2}">${esc(suiviLegende(cols))}</th></tr>
+    <tr class="t3"><th colspan="2" style="background:#1f3864">AGENT</th>${cols.map((k, i) => `<th colspan="2" style="background:${alt(i)}">${esc(k.nom)}</th>`).join('')}</tr>
+    <tr class="t4"><th>N°</th><th>Nom de l’agent</th>${cols.map(() => '<th>Date</th><th>Durée (h)</th>').join('')}</tr></thead>`;
+  const tot = cols.map(k => { let h = 0, ok = 0; grp.forEach(([e, L]) => L.forEach(a => { const v = suiviCell(k, a.id, an); h += v.h; if (v.st === 'ok') ok++; })); return {h, ok}; });
+  const pied = gest ? `<tfoot><tr><td colspan="2" class="nm" style="background:#eef2f9">TOTAL (${n} agents)</td>${tot.map((t, i) => `<td class="c" style="background:#eef2f9;font-size:11px">${cols[i].obj ? t.ok + ' validé' + (t.ok > 1 ? 's' : '') : ''}</td><td class="c" style="background:#eef2f9;font-weight:800">${t.h ? fmtH(t.h).replace(',0', '') : '0'}</td>`).join('')}</tr></tfoot>` : '';
+  return `<div class="card overflow-hidden"><div class="card-head"><div><h3>${gest ? 'Suivi multi-formations ' + an : 'Mon suivi de formations ' + an}</h3><p>${gest ? 'Touchez une case pour saisir des heures à cet agent pour cet emploi. Vert : objectif atteint · orange : en cours.' : 'Vos heures de formation par emploi. Seuls les formateurs saisissent les heures.'}</p></div>
+    <div class="flex gap-2 flex-wrap items-center">${gest ? `<input class="sel" style="width:170px" placeholder="Rechercher un agent…" value="${esc(svQ)}" oninput="svQ=this.value;clearTimeout(window._svT);window._svT=setTimeout(()=>{renderFormation();const i=document.querySelector('#form-suivi input.sel');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)">
+      <button class="btn btn-light" onclick="spdfOuvrir()">📄 Export PDF</button><button class="btn btn-red" onclick="condOuvrir()">+ Saisir des heures</button>` : `<button class="btn btn-light" onclick="suiviPdf('moi')">📄 Ma fiche PDF</button>`}</div></div>
+    <div class="sv-wrap"><table class="sv">${ent}<tbody>${corps || `<tr><td colspan="${2 + cols.length * 2}" class="p-4 text-ink-500">Aucun agent.</td></tr>`}</tbody>${pied}</table></div></div>`;
+}
+// ---- saisie
+function condOuvrir(aid, code){
+  if (!isFormateur()) return;
+  const cols = suiviCols(), ags = activeAgents().filter(a => a.id !== 99).sort((a, b) => agentName(a).localeCompare(agentName(b), 'fr'));
+  $('cond-agent').innerHTML = '<option value="">— Choisir la personne —</option>' + ags.map(a => `<option value="${a.id}" ${a.id === aid ? 'selected' : ''}>${esc(agentName(a))}${SUIVI_EQ[a.equipeNum] ? ' · éq. ' + a.equipeNum : ''}</option>`).join('');
+  $('cond-emploi').innerHTML = cols.map(k => `<option value="${k.code}" ${k.code === code ? 'selected' : ''}>${esc(k.nom)}${k.obj ? ' (' + fmtH(k.obj).replace(',0', '') + ' h)' : ''}</option>`).join('');
+  const an = formAnnee, auj = todayISO();
+  $('cond-date').value = +auj.slice(0, 4) === an ? auj : an + '-01-01'; $('cond-h').value = ''; $('cond-com').value = ''; $('cond-cond').value = 'Jour';
+  const fIds = [...new Set((data.formation.formateurs || []).concat(data.formation.competences.flatMap(c => c.participants.filter(p => p.role === 'Formateur').map(p => p.id))).concat([currentUser.id]))].filter(x => agentById(x));
+  $('cond-form').innerHTML = '<option value="">—</option>' + fIds.sort((a, b) => agentName(agentById(a)).localeCompare(agentName(agentById(b)), 'fr')).map(x => `<option value="${x}" ${x === currentUser.id ? 'selected' : ''}>${esc(agentName(agentById(x)))}</option>`).join('');
+  condTypes(); condInfo(); $('cond-modal').classList.remove('hidden');
+  setTimeout(() => (aid ? $('cond-h') : $('cond-agent')).focus(), 50);
+}
+function condTypes(){ const c = compByCode($('cond-emploi').value), d = SUIVI_DEF.find(x => x.code === $('cond-emploi').value); const t = (c && c.types) || (d && d.types) || ['Conduite sur route', 'Conduite en situation d\'urgence', 'Manœuvres / maniabilité', 'Théorie', 'Non précisé']; $('cond-type').innerHTML = t.map(x => `<option>${esc(x)}</option>`).join(''); }
+function condInfo(){
+  const aid = +$('cond-agent').value, code = $('cond-emploi').value, k = suiviCols().find(x => x.code === code), an = +($('cond-date').value || '').slice(0, 4) || formAnnee;
+  if (!aid || !k) { $('cond-info').innerHTML = '<span class="text-ink-500">Choisissez la personne et l’emploi.</span>'; return; }
+  const v = suiviCell(k, aid, an), plus = +String($('cond-h').value).replace(',', '.') || 0;
+  $('cond-info').innerHTML = `<b>${esc(agentName(agentById(aid)))}</b> · ${esc(k.nom)} ${an} : <b>${fmtH(v.h)} h</b>${k.obj ? ' / ' + fmtH(k.obj) + ' h' : ''}${plus ? ` → <b style="color:#1f7a3d">${fmtH(v.h + plus)} h</b> après enregistrement` : ''}${k.obj && v.h + plus >= k.obj ? ' ✅ objectif atteint' : ''}
+    ${v.ss.length ? `<table>${v.ss.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(x => `<tr><td>${x.date ? frDate(x.date) : 'sans date'}</td><td>${fmtH(x.heures)} h</td><td>${esc(x.conditions || '')}</td><td>${esc(x.formateurId ? agentName(agentById(x.formateurId)) : '')}</td><td style="text-align:right"><button class="text-xs text-ink-500 hover:underline" onclick="condSuppr('${x.id}')">Supprimer</button></td></tr>`).join('')}</table>` : ''}`;
+}
+function condEnregistrer(){
+  if (!isFormateur()) return;
+  const aid = +$('cond-agent').value, code = $('cond-emploi').value, date = $('cond-date').value, h = +String($('cond-h').value).replace(',', '.');
+  if (!aid) return showToast('Choisissez la personne');
+  if (!date) return showToast('Indiquez la date');
+  if (!(h > 0 && h <= 24)) return showToast('Indiquez le temps de conduite (entre 0,5 et 24 h)');
+  const c = suiviComp(code);
+  if (!c.participants.some(p => p.id === aid)) c.participants.push({id: aid, role: 'Stagiaire'});
+  const role = participantRole(c, aid) || 'Stagiaire', an = +date.slice(0, 4);
+  data.seances['s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)] = {comp: c.code, annee: an, date, agentId: aid, fonction: role, heures: h, conditions: $('cond-cond').value,
+    type: $('cond-type').value, lieu: '', formateurId: +$('cond-form').value || null, commentaire: $('cond-com').value.trim()};
+  saveData(); if (an !== formAnnee) formAnnee = an;
+  const k = suiviCols().find(x => x.code === code), v = suiviCell(k, aid, an);
+  showToast(`+${fmtH(h)} h ${k.nom} pour ${agentName(agentById(aid))} → ${fmtH(v.h)} h${k.obj ? ' / ' + fmtH(k.obj) + ' h' : ''}`);
+  $('cond-h').value = ''; $('cond-com').value = ''; condInfo(); renderFormation();
+}
+function condSuppr(id){
+  const x = data.seances[id]; if (!x || !isFormateur()) return;
+  if (!confirm('Supprimer la séance du ' + (x.date ? frDate(x.date) : 'sans date') + ' (' + fmtH(x.heures) + ' h) ?')) return;
+  delete data.seances[id]; saveData(); condInfo(); renderFormation(); showToast('Séance supprimée');
+}
+// ---- export PDF (même forme que le tableau)
+function spdfOuvrir(){
+  const ags = suiviGroupes(false).flatMap(([e, L]) => L);
+  $('spdf-ag').innerHTML = '<option value="*">Tous les agents (une page par agent)</option>' + [1, 2, 3, 4].map(e => ags.some(a => a.equipeNum === e) ? `<option value="e${e}">Équipe ${e} (une page par agent)</option>` : '').join('') + ags.map(a => `<option value="${a.id}">${esc(agentName(a))}</option>`).join('');
+  $('spdf-modal').classList.remove('hidden');
+}
+async function suiviPdf(mode){
+  try { if (!(window.jspdf && window.jspdf.jsPDF)) await ariScript(ARI_LIB.pdf[1]); } catch (e) { return showToast(e.message); }
+  const an = formAnnee, cols = suiviCols();
+  let ags;
+  if (mode === 'moi') ags = [currentUser];
+  else if (mode === 'agent') { const v = $('spdf-ag').value, all = suiviGroupes(false).flatMap(([e, L]) => L); ags = v === '*' ? all : v[0] === 'e' ? all.filter(a => a.equipeNum === +v.slice(1)) : [agentById(+v)]; }
+  const T = v => String(v == null ? '' : v).replace(/[’‘]/g, "'").replace(/[–—]/g, '-').replace(/…/g, '...').replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/[\u202f\u00a0]/g, ' ').replace(/[^\x00-\xff€]/g, '');
+  const pdf = new jspdf.jsPDF({orientation: 'l', unit: 'mm', format: 'a4'}), W = 297, H = 210, M = 8;
+  const C = {navy: [31, 56, 100], leg: [217, 226, 243], legT: [44, 62, 80], h1: [58, 95, 138], h2: [74, 111, 156], sub: [47, 85, 151], bord: [160, 174, 196], ok: [223, 243, 228], okT: [31, 122, 61], run: [255, 241, 220], runT: [154, 91, 0]};
+  const wA = 9, wB = 42, wF = (W - 2 * M - wA - wB) / cols.length, wD = wF * .56, wH = wF - wD;
+  const xF = i => M + wA + wB + i * wF;
+  const cell = (x, y, w, h, txt, o = {}) => {
+    if (o.fill) { pdf.setFillColor(...o.fill); pdf.rect(x, y, w, h, 'F'); }
+    pdf.setDrawColor(...C.bord); pdf.setLineWidth(.2); pdf.rect(x, y, w, h);
+    if (txt === '' || txt == null) return;
+    pdf.setFont('helvetica', o.b ? 'bold' : 'normal'); pdf.setFontSize(o.fs || 8); pdf.setTextColor(...(o.col || [38, 38, 38]));
+    const al = o.al || 'center', tx = al === 'left' ? x + 1.6 : al === 'right' ? x + w - 1.6 : x + w / 2;
+    let t = T(txt); while (t.length > 1 && pdf.getTextWidth(t) > w - 2.4) t = t.slice(0, -1);
+    pdf.text(t, tx, y + h / 2 + (o.fs || 8) * .13, {align: al});
+  };
+  const entete = (y, sous) => {
+    cell(M, y, W - 2 * M, 9, 'TABLEAU DE SUIVI MULTI-FORMATIONS ' + an + (sous ? '  -  ' + sous : ''), {fill: C.navy, col: [255, 255, 255], b: 1, fs: 12}); y += 9;
+    cell(M, y, wA + wB, 6.5, 'LÉGENDE FORMATIONS :', {fill: C.leg, col: C.navy, b: 1, fs: 7.5, al: 'left'}); cell(M + wA + wB, y, W - 2 * M - wA - wB, 6.5, suiviLegende(cols), {fill: C.leg, col: C.legT, b: 1, fs: 8}); y += 6.5;
+    cell(M, y, wA + wB, 8, 'AGENT', {fill: C.navy, col: [255, 255, 255], b: 1, fs: 10}); cols.forEach((k, i) => cell(xF(i), y, wF, 8, k.nom, {fill: i === 1 || i === 3 ? C.h2 : C.h1, col: [255, 255, 255], b: 1, fs: 9.5})); y += 8;
+    cell(M, y, wA, 6, 'N°', {fill: C.sub, col: [255, 255, 255], b: 1, fs: 6.5}); cell(M + wA, y, wB, 6, "Nom de l'agent", {fill: C.sub, col: [255, 255, 255], b: 1, fs: 7.5});
+    cols.forEach((k, i) => { cell(xF(i), y, wD, 6, 'Date', {fill: C.sub, col: [255, 255, 255], b: 1, fs: 7}); cell(xF(i) + wD, y, wH, 6, 'Durée (h)', {fill: C.sub, col: [255, 255, 255], b: 1, fs: 6.2}); });
+    return y + 6;
+  };
+  const eqBloc = (x, y, w, h, e) => { cell(x, y, w, h, '', {fill: [255, 255, 255]}); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(Math.min(11, Math.max(6, h / 3.2))); pdf.setTextColor(...SUIVI_EQ[e][2]);
+    const t = SUIVI_EQ[e][0], tw = pdf.getTextWidth(t); if (tw < h - 2) pdf.text(t, x + w / 2 + 1.4, y + h / 2 + tw / 2, {angle: 90}); else pdf.text('E' + e, x + w / 2, y + h / 2 + 1, {align: 'center'}); };
+  const piedP = () => { const n = pdf.getNumberOfPages(); for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(107, 115, 135);
+    pdf.text(T(`CIS Cadillac-Béguey · suivi multi-formations ${an} · édité le ${new Date().toLocaleString('fr-FR')} par ${agentName(currentUser)}`), M, H - 4); pdf.text(`Page ${i} / ${n}`, W - M, H - 4, {align: 'right'}); } };
+  const val = (v, k, d) => d ? (v.d ? shortDate(v.d) : '') : (v.h ? fmtH(v.h).replace(',0', '') : '');
+  const sty = v => v.st === 'ok' ? {fill: C.ok, col: C.okT, b: 1} : v.st === 'run' ? {fill: C.run, col: C.runT, b: 1} : {fill: [255, 255, 255]};
+  if (mode === 'tableau') {
+    const grp = suiviGroupes(false), rh = 5.2; let y = entete(M), num = 0;
+    grp.forEach(([e, L]) => {
+      let i0 = 0;
+      while (i0 < L.length) {
+        const place = Math.floor((H - 10 - y) / rh); if (place < 2) { pdf.addPage(); y = entete(M); continue; }
+        const part = L.slice(i0, i0 + place); eqBloc(M, y, wA, part.length * rh, e);
+        part.forEach(a => { num++; cell(M + wA, y, wB, rh, a.nom + ' ' + a.prenom, {fill: [255, 255, 255], b: 1, fs: 7.5, al: 'left', col: [33, 37, 41]});
+          cols.forEach((k, i) => { const v = suiviCell(k, a.id, an), s = sty(v); cell(xF(i), y, wD, rh, val(v, k, 1), Object.assign({}, s, {fs: 7, b: 0})); cell(xF(i) + wD, y, wH, rh, val(v, k, 0), Object.assign({}, s, {fs: 7.5})); }); y += rh; });
+        i0 += part.length;
+      }
+    });
+    piedP(); pdf.save(`Suivi_formations_${an}_${todayISO()}.pdf`);
+  } else {
+    ags.filter(Boolean).forEach((a, ai) => {
+      if (ai) pdf.addPage();
+      let y = entete(M, a.nom + ' ' + a.prenom);
+      const V = cols.map(k => suiviCell(k, a.id, an)), rows = V.map(v => v.ss.slice().sort((x, z) => (x.date || '').localeCompare(z.date || ''))), n = Math.max(1, ...rows.map(r => r.length)), rh = Math.min(7, Math.max(5, 70 / n));
+      const e = SUIVI_EQ[a.equipeNum] ? a.equipeNum : 0;
+      eqBloc(M, y, wA, n * rh, e);
+      for (let r = 0; r < n; r++) {
+        cell(M + wA, y, wB, rh, r === 0 ? a.nom + ' ' + a.prenom : '', {fill: [255, 255, 255], b: 1, fs: 9, al: 'left', col: [33, 37, 41]});
+        cols.forEach((k, i) => { const x = rows[i][r]; cell(xF(i), y, wD, rh, x ? (x.date ? frDate(x.date) : 'sans date') : '', {fill: [255, 255, 255], fs: 7.5}); cell(xF(i) + wD, y, wH, rh, x ? fmtH(x.heures).replace(',0', '') : '', {fill: [255, 255, 255], fs: 8.5}); });
+        y += rh;
+      }
+      cell(M, y, wA + wB, 6.5, 'TOTAL HEURES', {fill: [238, 242, 249], b: 1, fs: 8.5, al: 'right', col: C.navy});
+      cols.forEach((k, i) => { const v = V[i], s = sty(v); cell(xF(i), y, wD, 6.5, k.obj ? 'obj. ' + fmtH(k.obj).replace(',0', '') + ' h' : '', {fill: [238, 242, 249], fs: 7, col: [107, 115, 135]}); cell(xF(i) + wD, y, wH, 6.5, fmtH(v.h).replace(',0', ''), Object.assign({}, s, {fs: 9, b: 1})); }); y += 6.5;
+      cell(M, y, wA + wB, 6.5, 'STATUT', {fill: [238, 242, 249], b: 1, fs: 8.5, al: 'right', col: C.navy});
+      cols.forEach((k, i) => { const v = V[i]; cell(xF(i), y, wF, 6.5, !k.obj ? (v.h ? 'effectué' : '-') : v.st === 'ok' ? 'VALIDÉ' : 'reste ' + fmtH(k.obj - v.h).replace(',0', '') + ' h', v.st === 'ok' ? {fill: C.ok, col: C.okT, b: 1, fs: 8} : {fill: v.h ? C.run : [253, 232, 230], col: v.h ? C.runT : [200, 32, 38], b: 1, fs: 8}); }); y += 10;
+      // détail des séances
+      const S = cols.flatMap((k, i) => rows[i].map(x => [k, x])).sort((p, q) => (p[1].date || '').localeCompare(q[1].date || ''));
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10); pdf.setTextColor(...C.navy); pdf.text(T(`Détail des séances (${S.length})`), M, y); y += 2.5;
+      if (S.length) {
+        const cw = [24, 30, 18, 18, 46, 48, W - 2 * M - 184], hd = ['Date', 'Emploi', 'Durée (h)', 'Conditions', 'Type', 'Formateur', 'Commentaire'];
+        let x = M; hd.forEach((t, i) => { cell(x, y, cw[i], 5.5, t, {fill: C.sub, col: [255, 255, 255], b: 1, fs: 7.5}); x += cw[i]; }); y += 5.5;
+        S.forEach(([k, s]) => { if (y > H - 14) { pdf.addPage(); y = M; }
+          x = M; [s.date ? frDate(s.date) : 'sans date', k.nom, fmtH(s.heures).replace(',0', ''), s.conditions || '', s.type || '', s.formateurId ? agentName(agentById(s.formateurId)) : '', s.commentaire || ''].forEach((t, i) => { cell(x, y, cw[i], 5, t, {fill: [255, 255, 255], fs: 7.3, al: i === 6 || i === 4 || i === 5 ? 'left' : 'center'}); x += cw[i]; }); y += 5; });
+      } else { pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5); pdf.setTextColor(107, 115, 135); pdf.text('Aucune séance saisie pour ' + an + '.', M, y + 4); }
+    });
+    piedP(); pdf.save(mode === 'moi' || ags.length === 1 ? `Suivi_formations_${an}_${(ags[0].nom || '').replace(/\W+/g, '_')}.pdf` : `Suivi_formations_${an}_fiches_agents.pdf`);
+  }
+  $('spdf-modal').classList.add('hidden'); showToast('PDF téléchargé');
 }
 
 function renderFormationMoi(gest){
