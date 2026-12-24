@@ -3369,8 +3369,11 @@ function suiviComp(code){
   data.formation.competences.push(c); return c;
 }
 function suiviLegende(cols){ return cols.map(k => k.obj ? (k.leg && k.c && +k.c.objectif === k.obj ? k.leg : k.nom + ' ' + fmtH(k.obj).replace(',0', '') + 'h') : null).filter(Boolean).join('   |   '); }
+// Heures COD 4 saisies avant la séparation été / hiver : avril → septembre = été (ainsi que les séances sans date), octobre → mars = hiver
+function cod4Saison(x){ const m = x.date ? +x.date.slice(5, 7) : 6; return m >= 4 && m <= 9 ? 'COD4E' : 'COD4H'; }
+function suiviSeances(code, an){ const L = seancesOf(code, an); return code === 'COD4E' || code === 'COD4H' ? L.concat(seancesOf('COD4', an).filter(x => cod4Saison(x) === code)) : L; }
 function suiviCell(k, aid, an){
-  const ss = seancesOf(k.code, an).filter(x => x.agentId === aid), h = ss.reduce((t, x) => t + (+x.heures || 0), 0), dd = ss.map(x => x.date).filter(Boolean).sort();
+  const ss = suiviSeances(k.code, an).filter(x => x.agentId === aid), h = ss.reduce((t, x) => t + (+x.heures || 0), 0), dd = ss.map(x => x.date).filter(Boolean).sort();
   return {ss, h, d: dd.length ? dd[dd.length - 1] : '', st: k.obj && h >= k.obj ? 'ok' : h > 0 ? 'run' : ''};
 }
 function suiviGroupes(seul){
