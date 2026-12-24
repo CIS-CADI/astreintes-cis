@@ -223,6 +223,7 @@ button.naut-t:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,33,
 .sv thead tr.t3 th{color:#fff;font-weight:800;font-size:13.5px;padding:7px 4px;position:sticky;top:0;z-index:3}.sv thead tr.t4 th{background:#2f5597;color:#fff;font-weight:700;font-size:11px;padding:4px;position:sticky;top:33px;z-index:3}
 .sv .eqc{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:900;font-size:17px;letter-spacing:.06em;padding:6px 2px;background:#fff}
 .sv td.nm{text-align:left;padding:5px 8px;font-weight:700;position:sticky;left:0;background:#fff;z-index:1;min-width:170px}.sv td.c{min-width:66px;padding:5px 4px;cursor:default}.sv td.c.gest{cursor:pointer}.sv td.c.gest:hover{outline:2px solid #2f5597;outline-offset:-2px}
+.sv tr.eq-deb>td{border-top:4px solid #1f3864}.sv tr.eq-deb>td.eqc{border-top:0;border-bottom:4px solid #1f3864}.sv tbody tr:last-child>td{border-bottom:4px solid #1f3864}
 .sv td.c.ok{background:#dff3e4;color:#1f7a3d;font-weight:700}.sv td.c.run{background:#fff1dc;color:#9a5b00;font-weight:600}.sv td.c.d{color:#4b5263;font-size:11.5px}.sv tr.moi td{background:#fffbe6}.sv td.c small{display:block;font-size:10px;opacity:.75}
 .cond-info{border-radius:10px;background:#f4f6fa;padding:10px 12px;font-size:13.5px}.cond-info table{width:100%;font-size:12.5px;margin-top:6px}.cond-info td{padding:2px 4px;border-top:1px solid #e3e7ee}
 .sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -3384,7 +3385,7 @@ function renderSuivi(gest){
   const alt = i => i === 1 || i === 3 ? '#4a6f9c' : '#3a5f8a';
   let n = 0;
   const corps = grp.map(([e, L]) => L.map((a, i) => { n++;
-    return `<tr class="${a.id === currentUser.id ? 'moi' : ''}">${i === 0 ? `<td class="eqc" rowspan="${L.length}" style="color:${SUIVI_EQ[e][1]}">${SUIVI_EQ[e][0]}</td>` : ''}<td class="nm">${esc(agentName(a))}</td>${cols.map(k => { const v = suiviCell(k, a.id, an), cl = gest ? ' gest' : '', on = gest ? ` onclick="condOuvrir(${a.id},'${k.code}')" title="Saisir des heures ${esc(k.nom)}"` : '';
+    return `<tr class="${a.id === currentUser.id ? 'moi' : ''}${i === 0 && n > 1 ? ' eq-deb' : ''}">${i === 0 ? `<td class="eqc" rowspan="${L.length}" style="color:${SUIVI_EQ[e][1]}">${SUIVI_EQ[e][0]}</td>` : ''}<td class="nm">${esc(agentName(a))}</td>${cols.map(k => { const v = suiviCell(k, a.id, an), cl = gest ? ' gest' : '', on = gest ? ` onclick="condOuvrir(${a.id},'${k.code}')" title="Saisir des heures ${esc(k.nom)}"` : '';
       return `<td class="c d${cl} ${v.st}"${on}>${v.d ? shortDate(v.d) : ''}${v.ss.length > 1 ? `<small>${v.ss.length} séances</small>` : ''}</td><td class="c${cl} ${v.st}"${on}>${v.h ? fmtH(v.h).replace(',0', '') : ''}${k.obj && v.h ? `<small>/ ${fmtH(k.obj).replace(',0', '')} h</small>` : ''}</td>`; }).join('')}</tr>`; }).join('')).join('');
   const ent = `<thead><tr class="t1"><th colspan="${2 + cols.length * 2}">TABLEAU DE SUIVI MULTI-FORMATIONS ${an}</th></tr>
     <tr class="t2"><th colspan="2" style="text-align:left">LÉGENDE FORMATIONS :</th><th colspan="${cols.length * 2}">${esc(suiviLegende(cols))}</th></tr>
@@ -3486,8 +3487,10 @@ async function suiviPdf(mode){
       while (i0 < L.length) {
         const place = Math.floor((H - 10 - y) / rh); if (place < 2) { pdf.addPage(); y = entete(M); continue; }
         const part = L.slice(i0, i0 + place); eqBloc(M, y, wA, part.length * rh, e);
+        const y0 = y, trait = yy => { pdf.setDrawColor(31, 56, 100); pdf.setLineWidth(1.1); pdf.line(M, yy, W - M, yy); };
         part.forEach(a => { num++; cell(M + wA, y, wB, rh, a.nom + ' ' + a.prenom, {fill: [255, 255, 255], b: 1, fs: 7.5, al: 'left', col: [33, 37, 41]});
           cols.forEach((k, i) => { const v = suiviCell(k, a.id, an), s = sty(v); cell(xF(i), y, wD, rh, val(v, k, 1), Object.assign({}, s, {fs: 7, b: 0})); cell(xF(i) + wD, y, wH, rh, val(v, k, 0), Object.assign({}, s, {fs: 7.5})); }); y += rh; });
+        trait(y0); trait(y);
         i0 += part.length;
       }
     });
@@ -5812,7 +5815,9 @@ const TAB_SHORT_ORIG = Object.assign({}, TAB_SHORT);
 let pageEdit = null, pageIco = 'doc';
 function menusCfg(){ return data && data.menus ? data.menus : {labels: {}, vis: {}, custom: []}; }
 const MENU_TOUS = ['dashboard', 'perso'], MENU_ADMIN = ['menus', 'onglets', 'comptes', 'historique', 'ecran', 'tdb'], PROFILS4 = ['agent', 'formateur', 'sog', 'admin'];
-function menuBase(v, r){ const c = menusCfg().custom.find(x => x.id === v); return RANG[r] >= RANG[c ? 'agent' : (MENU_BASE[v] || 'agent')]; }
+function menuBase(v, r){ const c = menusCfg().custom.find(x => x.id === v);
+  if (r === 'formateur' && !c && typeof navSecDe === 'function' && navSecDe(v) !== 'op') return false;   // formateur : seule la partie Opérationnel par défaut (l'administrateur peut démasquer dans Menus)
+  return RANG[r] >= RANG[c ? 'agent' : (MENU_BASE[v] || 'agent')]; }
 // Accès d'un profil à un onglet : réglage de l'administrateur, sinon droits par défaut du profil
 function menuVisible(v, r){
   if (MENU_TOUS.includes(v)) return true;
