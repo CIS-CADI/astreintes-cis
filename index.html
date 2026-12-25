@@ -3515,7 +3515,9 @@ function fvSauver(transmettre){
   const rec = {c: FV.c, d: FV.d.map(x => String(x || '').slice(0, 60)), o: String(FV.o || '').slice(0, 1200), sig: {f: String(FV.sig.f || '').slice(0, 60), s: String(FV.sig.s || '').slice(0, 60), cc: String(FV.sig.cc || '').slice(0, 60)},
     apte: fvApte(), maj: Date.now(), par: currentUser.id};
   if (transmettre) rec.tr = {t: Date.now(), par: currentUser.id}; else if (old && old.tr) rec.tr = old.tr;
-  f[k] = rec; saveData();
+  f[k] = rec;
+  if (JSON.stringify(data.formation).length > 46000) { if (old) f[k] = old; else delete f[k]; return showToast('Espace de stockage des fiches plein : supprimez d’anciennes fiches (années passées)'); }
+  saveData();
   showToast(transmettre ? 'Fiche transmise au secrétariat (onglet Suivi caserne)' : 'Fiche enregistrée'); fvRendre();
   if (transmettre) fvPdf();
 }
