@@ -227,6 +227,17 @@ button.naut-t:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,33,
 .sv td.c.zero{color:#a3abbb}.sv td.c.d{color:#8a93a6}
 .sv td.c.ok{background:#dff3e4;color:#1f7a3d;font-weight:700}.sv td.c.run{background:#fff1dc;color:#9a5b00;font-weight:600}.sv td.c.d{color:#4b5263;font-size:11.5px}.sv tr.moi td{background:#fffbe6}.sv td.c small{display:block;font-size:10px;opacity:.75}
 .cond-info{border-radius:10px;background:#f4f6fa;padding:10px 12px;font-size:13.5px}.cond-info table{width:100%;font-size:12.5px;margin-top:6px}.cond-info td{padding:2px 4px;border-top:1px solid #e3e7ee}
+.fv{border-collapse:collapse;width:100%;font-family:Arial,Helvetica,sans-serif;color:#111}.fv td,.fv th{border:1.5px solid #333;vertical-align:middle}
+.fv .gris{background:#d9d9d9}.fv .tit{font-family:Cambria,Georgia,serif;font-weight:700;font-size:21px;line-height:1.2;text-align:center;padding:8px}.fv .tit small{font-size:9px;font-weight:400}
+.fv .hd{font-family:Cambria,Georgia,serif;font-weight:700;font-size:14px;text-align:center;vertical-align:top;padding:6px}.fv .hd small{display:block;font-size:9px;font-weight:400}.fv .na{font-size:9px;font-weight:700;text-align:center;width:42px}
+.fv .lib{font-size:13.5px;text-align:center;padding:10px 12px;height:62px}.fv .grp{font-size:15px;text-align:center;padding:8px;width:150px}
+.fv .ck{text-align:center;cursor:pointer;font-size:20px;font-weight:900;user-select:none}.fv .ck:hover{background:#eef3ff}.fv .ck.on.a{background:#dff3e4;color:#1f7a3d}.fv .ck.on.n{background:#fde8e6;color:#c82026}
+.fv textarea.df{width:100%;min-height:0;border:0;background:transparent;font-size:12px;padding:6px;text-align:center;resize:none;border-radius:0}.fv textarea.df:focus{outline:2px solid #2f5597}
+.fv .obs{padding:8px 14px}.fv .obs h4{text-align:center;text-decoration:underline;font-size:17px;margin:0}.fv .obs p{text-align:center;font-family:Cambria,Georgia,serif;font-style:italic;text-decoration:underline;font-size:11.5px;margin:2px 0 6px}
+.fv textarea{width:100%;min-height:150px;border:1px dashed #b8c0cc;border-radius:6px;padding:8px;font-size:13px}.fv .apt{font-size:22px;text-align:center;text-decoration:underline;padding:12px}
+.fv .mention{display:flex;justify-content:space-around;font-size:22px;padding:10px 0 2px}.fv .mention span{padding:2px 14px;border-radius:8px}.fv .mention .barre{text-decoration:line-through;color:#9aa3b5}.fv .mention .ret{background:#dff3e4;color:#1f7a3d;font-weight:700}.fv .mention .ret.in{background:#fde8e6;color:#c82026}
+.fv .sigh{font-family:Cambria,Georgia,serif;font-weight:700;font-size:14px;text-align:center;padding:6px}.fv .sig input{width:100%;border:0;padding:12px 8px;font-size:13px;text-align:center;background:transparent}
+.fv-etat{font-size:13px;margin-bottom:8px;padding:8px 12px;border-radius:10px;background:#f4f6fa}.fv-etat.tr{background:#dff3e4;color:#1f7a3d}
 .sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sheet-grid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:14px;background:#f4f6fa;border:1px solid transparent;font-size:12.5px;font-weight:500;color:var(--ink);text-align:center;line-height:1.2}
 .sheet-grid button .i{width:24px;height:24px;color:var(--ink-2)}
@@ -1344,6 +1355,8 @@ nav.sticky{box-shadow:0 2px 8px rgba(20,33,61,.06)}
       <div class="card overflow-hidden"><div class="card-head"><div><h3>Récapitulatif annuel par agent</h3><p>Astreintes effectuées, manœuvres, entretiens et formation – trié par nom</p></div>
           <div class="flex gap-2 items-center"><select id="sc-an" class="sel" onchange="scAn = +this.value; renderSecr()"></select><select id="sc-eq" class="sel" onchange="scEq = +this.value; renderSecr()"></select></div></div>
         <div class="overflow-x-auto" id="sc-annuel"></div></div>
+      <div class="card overflow-hidden"><div class="card-head"><div><h3>Fiches de suivi VSAV Moyen</h3><p>Fiches transmises par les formateurs de conduite (copie conforme à télécharger en PDF)</p></div></div>
+        <div class="overflow-x-auto" id="sc-fiches"></div></div>
       <div class="card overflow-hidden"><div class="card-head"><div><h3>Formation de tous les agents</h3><p>Heures faites / objectif pour chaque formation</p></div>
           <button class="btn btn-light" onclick="exportFormationXlsx()">⬇ Récapitulatif Excel</button></div>
         <div class="overflow-x-auto" id="sc-formation"></div></div>
@@ -1722,6 +1735,12 @@ nav.sticky{box-shadow:0 2px 8px rgba(20,33,61,.06)}
       <div id="cond-info" class="cond-info"></div>
       <div class="flex justify-end gap-2 pt-1"><button onclick="$('cond-modal').classList.add('hidden')" class="btn btn-light">Fermer</button><button onclick="condEnregistrer()" class="btn btn-red">Enregistrer les heures</button></div>
     </div>
+  </div>
+</div>
+<div id="fv-modal" class="modal hidden">
+  <div class="modal-box" style="max-width:860px">
+    <div id="fv-corps" class="p-4"></div>
+    <div class="flex flex-wrap justify-end gap-2 px-4 pb-4"><button class="btn btn-light" onclick="fvFermer()">Fermer</button><button class="btn btn-light" onclick="fvSauver(false)">💾 Enregistrer</button><button class="btn btn-light" onclick="fvPdf()">📄 PDF</button><button class="btn btn-red" onclick="fvSauver(true)">📤 Transmettre au secrétariat</button></div>
   </div>
 </div>
 <div id="spdf-modal" class="modal hidden" onclick="if(event.target===this)this.classList.add('hidden')">
@@ -3044,6 +3063,12 @@ function renderSecr(){
         <td class="num">${ws.length}</td><td class="num">${ws.reduce((t, x) => t + nbX(a.id, x.id), 0)}</td><td class="num">${g.filter(x => x.manoeuvre === 'oui').length}</td><td class="num">${g.filter(x => x.manoeuvre === 'oui' && x.profil === 'formateur').length || ''}</td>
         <td class="num">${g.filter(entOui).length}</td><td><div class="flex items-center gap-2">${fo ? barHtml(Math.round(fh / fo * 100)) + `<span class="text-xs w-9 text-right">${Math.round(fh / fo * 100)}%</span>` : '<span class="text-xs text-ink-500">non inscrit</span>'}</div></td></tr>`; }).join('')}
     </tbody></table>`;
+  // Fiches VSAV Moyen transmises
+  const FI = Object.entries((data.formation || {}).fiches || {}).filter(([k, v]) => v && v.tr && /^VSAVM:/.test(k)).map(([k, v]) => { const [, aid, an] = k.split(':'); return {k, v, aid: +aid, an: +an}; }).sort((a, b) => b.v.tr.t - a.v.tr.t);
+  $('sc-fiches').innerHTML = FI.length ? `<table class="ftbl"><thead><tr><th>Agent</th><th>Année</th><th>Compétences acquises</th><th>Résultat</th><th>Formateur</th><th>Transmise le</th><th></th></tr></thead><tbody>
+    ${FI.map(f => `<tr><td class="font-medium whitespace-nowrap">${esc(agentName(agentById(f.aid)) || '?')}</td><td>${f.an}</td><td>${f.v.c.filter(x => x === 'A').length} / ${FV_ITEMS.length}</td><td>${f.v.apte ? scOui('APTE') : scNon('INAPTE')}</td>
+      <td>${esc(f.v.sig.f || agentName(agentById(f.v.tr.par)) || '')}</td><td class="whitespace-nowrap">${new Date(f.v.tr.t).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'})}</td>
+      <td><button class="btn btn-light" style="padding:4px 10px" onclick="fvPdfDe('${f.k}')">📄 PDF</button></td></tr>`).join('')}</tbody></table>` : '<p class="p-5 text-sm text-ink-500">Aucune fiche transmise pour le moment.</p>';
   // Formation
   const fa = activeAgents().filter(a => comps.some(c => participantRole(c, a.id)) && (!scEq || inTeam(a, scEq))).sort((a, b) => agentName(a).localeCompare(agentName(b), 'fr'));
   $('sc-formation').innerHTML = comps.length ? `<table class="ftbl"><thead><tr><th>Agent</th>${comps.map(c => `<th>${esc(c.nom || c.code)}</th>`).join('')}</tr></thead><tbody>
@@ -3420,7 +3445,8 @@ function condInfo(){
   const aid = +$('cond-agent').value, code = $('cond-emploi').value, k = suiviCols().find(x => x.code === code), an = +($('cond-date').value || '').slice(0, 4) || formAnnee;
   if (!aid || !k) { $('cond-info').innerHTML = '<span class="text-ink-500">Choisissez la personne et l’emploi.</span>'; return; }
   const v = suiviCell(k, aid, an), plus = +String($('cond-h').value).replace(',', '.') || 0;
-  $('cond-info').innerHTML = `<b>${esc(agentName(agentById(aid)))}</b> · ${esc(k.nom)} ${an} : <b>${fmtH(v.h)} h</b>${k.obj ? ' / ' + fmtH(k.obj) + ' h' : ''}${plus ? ` → <b style="color:#1f7a3d">${fmtH(v.h + plus)} h</b> après enregistrement` : ''}${k.obj && v.h + plus >= k.obj ? ' ✅ objectif atteint' : ''}
+  const lienF = code === 'VSAVM' ? ` · <button class="text-xs text-primary-600 hover:underline" onclick="$('cond-modal').classList.add('hidden');fvOuvrir(${aid},${an})">📝 Fiche de suivi VSAV M${fvGet(aid, an) ? (fvGet(aid, an).tr ? ' (transmise)' : ' (en cours)') : ''}</button>` : '';
+  $('cond-info').innerHTML = lienF.replace(' · ', '') + (lienF ? '<br>' : '') + `<b>${esc(agentName(agentById(aid)))}</b> · ${esc(k.nom)} ${an} : <b>${fmtH(v.h)} h</b>${k.obj ? ' / ' + fmtH(k.obj) + ' h' : ''}${plus ? ` → <b style="color:#1f7a3d">${fmtH(v.h + plus)} h</b> après enregistrement` : ''}${k.obj && v.h + plus >= k.obj ? ' ✅ objectif atteint' : ''}
     ${v.ss.length ? `<table>${v.ss.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(x => `<tr><td>${x.date ? frDate(x.date) : 'sans date'}</td><td>${fmtH(x.heures)} h</td><td>${esc(x.conditions || '')}</td><td>${esc(x.formateurId ? agentName(agentById(x.formateurId)) : '')}</td><td style="text-align:right"><button class="text-xs text-ink-500 hover:underline" onclick="condSuppr('${x.id}')">Supprimer</button></td></tr>`).join('')}</table>` : ''}`;
 }
 function condEnregistrer(){
@@ -3438,11 +3464,105 @@ function condEnregistrer(){
   const k = suiviCols().find(x => x.code === code), v = suiviCell(k, aid, an);
   showToast(`+${fmtH(h)} h ${k.nom} pour ${agentName(agentById(aid))} → ${fmtH(v.h)} h${k.obj ? ' / ' + fmtH(k.obj) + ' h' : ''}`);
   $('cond-h').value = ''; $('cond-com').value = ''; condInfo(); renderFormation();
+  if (code === 'VSAVM') { $('cond-modal').classList.add('hidden'); fvOuvrir(aid, an); }
 }
 function condSuppr(id){
   const x = data.seances[id]; if (!x || !isFormateur()) return;
   if (!confirm('Supprimer la séance du ' + (x.date ? frDate(x.date) : 'sans date') + ' (' + fmtH(x.heures) + ' h) ?')) return;
   delete data.seances[id]; saveData(); condInfo(); renderFormation(); showToast('Séance supprimée');
+}
+// ---- Fiche de suivi « Formation complémentaire conduite d'un VSAV Moyen » (copie conforme) ----
+const FV_ITEMS = ['3.1/ Rechercher la signalisation spécifique et en tenir compte', '3.2/ Respecter les règles de circulation spécifiques au véhicule', '3.3/ Positionner son véhicule (choix de voie de circulation)',
+  '3.4/ Adapter son allure à l’environnement et à la charge du véhicule', '3.5/ Évaluer et maintenir les distances de sécurité', '3.6/ S’insérer, circuler et sortir d’une voie rapide', '3.7/ Connaître et appréhender les points dangereux du secteur géographique'];
+let FV = null;
+function fvPdfDe(k){ const v = ((data.formation || {}).fiches || {})[k]; if (!v) return; const [, aid, an] = k.split(':'); FV = null; fvPdf(v, +aid, +an); }
+function fvCle(aid, an){ return 'VSAVM:' + aid + ':' + an; }
+function fvGet(aid, an){ return ((data.formation || {}).fiches || {})[fvCle(aid, an)] || null; }
+function fvSeances(aid, an){ return seancesOf('VSAVM', an).filter(x => x.agentId === aid).sort((a, b) => (a.date || '').localeCompare(b.date || '')); }
+function fvObsAuto(aid, an){ return fvSeances(aid, an).map(x => `${x.date ? frDate(x.date) : 'sans date'} : ${fmtH(x.heures)} h de conduite${x.conditions ? ' (' + x.conditions.toLowerCase() + ')' : ''}${x.formateurId ? ' – formateur ' + agentName(agentById(x.formateurId)) : ''}${x.commentaire ? ' – ' + x.commentaire : ''}`).join('\n'); }
+function fvOuvrir(aid, an){
+  const a = agentById(aid); if (!a) return;
+  const ex = fvGet(aid, an), ss = fvSeances(aid, an), der = ss[ss.length - 1];
+  FV = JSON.parse(JSON.stringify(ex || {c: FV_ITEMS.map(() => ''), d: FV_ITEMS.map(() => ''), o: '', sig: {f: agentName(currentUser), s: agentName(a), cc: ''}}));
+  FV.aid = aid; FV.an = an; FV.defD = (der && der.date ? frDate(der.date) : frDate(todayISO())) + ' – ' + (der && der.formateurId ? agentName(agentById(der.formateurId)) : agentName(currentUser));
+  const auto = fvObsAuto(aid, an);
+  if (!ex) FV.o = auto; else if (auto && !FV.o.includes(auto.split('\n').pop())) FV.o = (FV.o ? FV.o.trim() + '\n' : '') + auto.split('\n').filter(l => !FV.o.includes(l)).join('\n');
+  fvRendre(); $('fv-modal').classList.remove('hidden');
+}
+function fvApte(){ return FV.c.every(v => v === 'A'); }
+function fvRendre(){
+  const a = agentById(FV.aid), h = fvSeances(FV.aid, FV.an).reduce((t, x) => t + (+x.heures || 0), 0), k = suiviCols().find(x => x.code === 'VSAVM'), ex = fvGet(FV.aid, FV.an);
+  const etat = ex && ex.tr ? `<div class="fv-etat tr">📤 Transmise au secrétariat le ${new Date(ex.tr.t).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'})} par ${esc(agentName(agentById(ex.tr.par)) || '')}. Vous pouvez encore la corriger et la retransmettre.</div>`
+    : `<div class="fv-etat">VSAV M ${FV.an} : <b>${fmtH(h)} h</b> de conduite${k && k.obj ? ' / ' + fmtH(k.obj) + ' h' : ''}. Cochez NA (non acquis) ou A (acquis) pour chaque compétence, puis transmettez la fiche au secrétariat.</div>`;
+  const apte = fvApte();
+  $('fv-corps').innerHTML = etat + `<table class="fv">
+    <tr><td class="gris tit" colspan="2">Fiche de suivi Formation complémentaire conduite d’un VSAV Moyen <small>v déc. 26</small></td><td class="gris hd">Nom conducteur stagiaire<div style="font-family:Arial;font-size:15px;margin-top:8px;color:#1f3864">${esc(a.nom + ' ' + a.prenom)}</div></td><td class="gris na">NA</td><td class="gris na">A</td><td class="gris hd" style="width:170px">Date + Formateur<small>(permis C &gt;3ans + ACPRO)</small></td></tr>
+    ${FV_ITEMS.map((t, i) => `<tr>${i === 0 ? `<td class="grp" rowspan="${FV_ITEMS.length}">3. Complément conduite VSAV moyen</td>` : ''}<td class="lib" colspan="2">${esc(t)}</td>
+      <td class="ck n ${FV.c[i] === 'NA' ? 'on' : ''}" onclick="fvCoche(${i},'NA')">${FV.c[i] === 'NA' ? '✗' : ''}</td><td class="ck a ${FV.c[i] === 'A' ? 'on' : ''}" onclick="fvCoche(${i},'A')">${FV.c[i] === 'A' ? '✓' : ''}</td>
+      <td><textarea class="df" rows="2" placeholder="date – formateur" oninput="FV.d[${i}]=this.value">${esc(FV.d[i] || '')}</textarea></td></tr>`).join('')}
+    <tr><td colspan="6" class="obs"><h4>Observations</h4><p>Mentionner ci-dessous spécifiquement les volumes horaires de conduite effectués en retour d’intervention + formateur</p><textarea maxlength="1200" oninput="FV.o=this.value">${esc(FV.o || '')}</textarea></td></tr>
+    <tr><td colspan="6" class="apt">Pour être apte, l’ensemble des compétences doivent être acquises</td></tr>
+    <tr><td colspan="6"><div class="mention"><span class="${apte ? 'ret' : 'barre'}">APTE</span><span class="${apte ? 'barre' : 'ret in'}">INAPTE</span></div><p style="text-align:center;font-size:11px;margin:0 0 6px">${apte ? 'Toutes les compétences sont acquises' : FV.c.filter(v => v === 'A').length + ' / ' + FV_ITEMS.length + ' compétences acquises'} · la mention inutile est rayée automatiquement</p></td></tr>
+    <tr><td class="gris sigh" colspan="2">Formateur de conduite</td><td class="gris sigh" colspan="2">Stagiaire</td><td class="gris sigh" colspan="2">Chef de Centre</td></tr>
+    <tr class="sig"><td colspan="2"><input value="${esc(FV.sig.f || '')}" placeholder="Nom du formateur" oninput="FV.sig.f=this.value"></td><td colspan="2"><input value="${esc(FV.sig.s || '')}" placeholder="Nom du stagiaire" oninput="FV.sig.s=this.value"></td><td colspan="2"><input value="${esc(FV.sig.cc || '')}" placeholder="Chef de centre" oninput="FV.sig.cc=this.value"></td></tr></table>`;
+}
+function fvCoche(i, v){ FV.c[i] = FV.c[i] === v ? '' : v; if (FV.c[i] && !FV.d[i]) FV.d[i] = FV.defD; fvRendre(); }
+function fvFermer(){ $('fv-modal').classList.add('hidden'); FV = null; }
+function fvSauver(transmettre){
+  if (!FV || !isFormateur()) return;
+  if (transmettre && FV.c.some(v => !v)) { if (!confirm('Toutes les compétences ne sont pas renseignées (NA / A). Transmettre quand même ?')) return; }
+  const f = data.formation.fiches = data.formation.fiches || {}, k = fvCle(FV.aid, FV.an), old = f[k];
+  const rec = {c: FV.c, d: FV.d.map(x => String(x || '').slice(0, 60)), o: String(FV.o || '').slice(0, 1200), sig: {f: String(FV.sig.f || '').slice(0, 60), s: String(FV.sig.s || '').slice(0, 60), cc: String(FV.sig.cc || '').slice(0, 60)},
+    apte: fvApte(), maj: Date.now(), par: currentUser.id};
+  if (transmettre) rec.tr = {t: Date.now(), par: currentUser.id}; else if (old && old.tr) rec.tr = old.tr;
+  f[k] = rec; saveData();
+  showToast(transmettre ? 'Fiche transmise au secrétariat (onglet Suivi caserne)' : 'Fiche enregistrée'); fvRendre();
+  if (transmettre) fvPdf();
+}
+async function fvPdf(rec, aid, an){
+  if (FV && !rec) { rec = {c: FV.c, d: FV.d, o: FV.o, sig: FV.sig}; aid = FV.aid; an = FV.an; }
+  try { if (!(window.jspdf && window.jspdf.jsPDF)) await ariScript(ARI_LIB.pdf[1]); } catch (e) { return showToast(e.message); }
+  const T = v => String(v == null ? '' : v).replace(/[’‘]/g, "'").replace(/[–—]/g, '-').replace(/…/g, '...').replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/[\u202f\u00a0]/g, ' ').replace(/[^\x00-\xff€]/g, '');
+  const pdf = new jspdf.jsPDF({unit: 'mm', format: 'a4'}), a = agentById(aid), apte = rec.c.every(v => v === 'A');
+  const X = 12, W = 186, G = [217, 217, 217];
+  pdf.setLineWidth(.45); pdf.setDrawColor(40, 40, 40);
+  const box = (x, y, w, h, fill) => { if (fill) { pdf.setFillColor(...fill); pdf.rect(x, y, w, h, 'FD'); } else pdf.rect(x, y, w, h); };
+  const txt = (t, x, y, o = {}) => { pdf.setFont(o.f || 'helvetica', o.b ? 'bold' : o.i ? 'italic' : 'normal'); pdf.setFontSize(o.s || 10); pdf.setTextColor(...(o.c || [17, 17, 17])); pdf.text(Array.isArray(t) ? t.map(T) : T(t), x, y, {align: o.a || 'center', maxWidth: o.mw}); };
+  const c1 = 88, c2 = 40, cN = 8.5, cA = 8.5, cD = W - c1 - c2 - cN - cA; // colonnes de l'en-tête
+  const xN = X + c1 + c2, xA = xN + cN, xD = xA + cA;
+  let y = 12;
+  box(X, y, c1, 24, G); box(X + c1, y, c2, 24, G); box(xN, y, cN, 24, G); box(xA, y, cA, 24, G); box(xD, y, cD, 24, G);
+  txt(['Fiche de suivi Formation', 'complémentaire conduite d\'un', 'VSAV Moyen'], X + c1 / 2, y + 7, {f: 'times', b: 1, s: 15});
+  txt('v déc. 26', X + c1 / 2 + 20, y + 21.2, {f: 'times', s: 6, a: 'left'});
+  txt(['Nom conducteur', 'stagiaire'], X + c1 + c2 / 2, y + 5, {f: 'times', b: 1, s: 10}); txt(a ? a.nom + ' ' + a.prenom : '', X + c1 + c2 / 2, y + 17, {b: 1, s: 9.5, c: [31, 56, 100], mw: c2 - 3});
+  txt('NA', xN + cN / 2, y + 12.5, {b: 1, s: 6}); txt('A', xA + cA / 2, y + 12.5, {b: 1, s: 6});
+  txt('Date + Formateur', xD + cD / 2, y + 5, {f: 'times', b: 1, s: 10}); txt('(permis C >3ans + ACPRO)', xD + cD / 2, y + 8.6, {f: 'times', s: 6.5});
+  y += 24;
+  const rh = 18.4, gw = 33;
+  box(X, y, gw, rh * FV_ITEMS.length); txt(['3. Complément', 'conduite VSAV', 'moyen'], X + gw / 2, y + rh * FV_ITEMS.length / 2 - 3, {s: 10});
+  FV_ITEMS.forEach((t, i) => { const yy = y + i * rh; box(X + gw, yy, c1 + c2 - gw, rh); box(xN, yy, cN, rh); box(xA, yy, cA, rh); box(xD, yy, cD, rh);
+    const L = pdf.setFontSize(8.6).splitTextToSize(T(t), c1 + c2 - gw - 6); txt(L, X + gw + (c1 + c2 - gw) / 2, yy + rh / 2 + 1.2 - (L.length - 1) * 1.7, {s: 8.6});
+    if (rec.c[i] === 'NA') txt('X', xN + cN / 2, yy + rh / 2 + 1.8, {b: 1, s: 12, c: [200, 32, 38]});
+    if (rec.c[i] === 'A') txt('X', xA + cA / 2, yy + rh / 2 + 1.8, {b: 1, s: 12, c: [31, 122, 61]});
+    if (rec.d[i]) { const D = pdf.setFontSize(8).splitTextToSize(T(rec.d[i]), cD - 3); txt(D, xD + cD / 2, yy + rh / 2 + 1 - (D.length - 1) * 1.6, {s: 8}); } });
+  y += rh * FV_ITEMS.length;
+  box(X, y, W, 62); txt('Observations', X + W / 2, y + 6, {s: 12}); pdf.setLineWidth(.25); const ow = pdf.getTextWidth('Observations'); pdf.line(X + W / 2 - ow / 2, y + 6.8, X + W / 2 + ow / 2, y + 6.8); pdf.setLineWidth(.45);
+  const sous = 'Mentionner ci-dessous spécifiquement les volumes horaires de conduite effectués en retour d\'intervention + formateur';
+  txt(sous, X + W / 2, y + 11, {f: 'times', i: 1, s: 8}); pdf.setLineWidth(.2); const sw = pdf.setFont('times', 'italic').setFontSize(8).getTextWidth(T(sous)); pdf.line(X + W / 2 - sw / 2, y + 11.6, X + W / 2 + sw / 2, y + 11.6); pdf.setLineWidth(.45);
+  const O = pdf.setFont('helvetica', 'normal').setFontSize(8.5).splitTextToSize(T(rec.o || ''), W - 10).slice(0, 12); txt(O, X + 5, y + 17, {s: 8.5, a: 'left'});
+  y += 62;
+  box(X, y, W, 12); txt('Pour être apte, l\'ensemble des compétences doivent être acquises', X + W / 2, y + 8, {s: 13}); pdf.setLineWidth(.3); const pw = pdf.setFontSize(13).getTextWidth(T('Pour être apte, l\'ensemble des compétences doivent être acquises')); pdf.line(X + W / 2 - pw / 2, y + 9, X + W / 2 + pw / 2, y + 9); pdf.setLineWidth(.45);
+  y += 12;
+  box(X, y, W, 15); const xa = X + W * .28, xi = X + W * .71;
+  txt('APTE', xa, y + 7, {s: 14, c: apte ? [31, 122, 61] : [17, 17, 17], b: apte}); txt('INAPTE', xi, y + 7, {s: 14, c: apte ? [17, 17, 17] : [200, 32, 38], b: !apte});
+  pdf.setLineWidth(.8); pdf.setDrawColor(40, 40, 40); const barre = (x, t) => { const w = pdf.setFontSize(14).getTextWidth(t); pdf.line(x - w / 2 - 1, y + 5.4, x + w / 2 + 1, y + 5.4); }; if (apte) barre(xi, 'INAPTE'); else barre(xa, 'APTE'); pdf.setLineWidth(.45);
+  txt('Rayer la mention inutile', X + W / 2, y + 12.5, {s: 7});
+  y += 15;
+  const sw3 = [W * .35, W * .355, W - W * .35 - W * .355]; let x = X;
+  [['Formateur de conduite', rec.sig.f], ['Stagiaire', rec.sig.s], ['Chef de Centre', rec.sig.cc]].forEach(([t, v], i) => { box(x, y, sw3[i], 7, G); txt(t, x + sw3[i] / 2, y + 5, {f: 'times', b: 1, s: 10}); box(x, y + 7, sw3[i], 21); if (v) txt(v, x + sw3[i] / 2, y + 12, {s: 8.5, c: [70, 70, 70]}); x += sw3[i]; });
+  y += 30;
+  txt(`Copie conforme générée par l'application Astreintes CIS Cadillac-Béguey le ${new Date().toLocaleString('fr-FR')} - VSAV M ${an}`, X + W / 2, Math.min(y + 4, 292), {s: 6.5, c: [120, 120, 120]});
+  pdf.save(`Fiche_VSAV_Moyen_${a ? (a.nom + '_' + a.prenom).replace(/[^A-Za-z0-9]+/g, '_') : aid}_${an}.pdf`);
 }
 // ---- export PDF (même forme que le tableau)
 function spdfOuvrir(){
