@@ -263,7 +263,7 @@ button.naut-t:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,33,
 .ct-n.ok{border-color:#2f9e5b;background:linear-gradient(160deg,#fff,#effaf3)}.ct-n.ok .bd{background:#2f9e5b;color:#fff;border-color:#bfe6cd}.ct-n.ok .bar i{background:#2f9e5b}
 .ct-n.run{border-color:#f29d05}.ct-n.run .bd{background:#fff4dc;color:#9a5b00;border-color:#f6c35c}
 .ct-n.open{border-color:#2f5597;border-style:dashed}.ct-n.open .bd{background:#e8eefb;color:#2f5597;border-color:#b6c7ea}
-.ct-n.lock{opacity:.62;background:#f6f7f9}.ct-n.lock .bd::after{content:"🔒";position:absolute;font-size:13px;margin:34px 0 0 34px}
+.ct-n.lock{opacity:.62;background:#f6f7f9}.ct-n.att{border-color:#c98a1a;border-style:dashed;background:#fffaf0}.ct-n.att .bd{background:#fff1d6;color:#9a5b00;border-color:#f0cf8f}.ct-n.att .bd::after{content:"⏳";position:absolute;font-size:13px;margin:34px 0 0 34px}.ct-n.lock .bd::after{content:"🔒";position:absolute;font-size:13px;margin:34px 0 0 34px}
 .ct-n .tag{position:absolute;top:-11px;left:14px;font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:2px 8px;border-radius:999px;background:#14213d;color:#fff}
 .ct-side{border:2px dashed #c9d3e3;border-radius:20px;padding:22px 14px 16px;position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;background:#fafbfd}
 .ct-side>p{position:absolute;top:-11px;left:16px;background:#fff;padding:0 8px;font-size:11.5px;font-weight:800;color:#2f5597;letter-spacing:.05em;text-transform:uppercase}
@@ -3580,8 +3580,10 @@ function condInfo(){
   const aid = +$('cond-agent').value, code = $('cond-emploi').value, k = suiviCols().find(x => x.code === code), an = +($('cond-date').value || '').slice(0, 4) || formAnnee;
   if (!aid || !k) { $('cond-info').innerHTML = '<span class="text-ink-500">Choisissez la personne et l’emploi.</span>'; return; }
   const v = suiviCell(k, aid, an), plus = +String($('cond-h').value).replace(',', '.') || 0;
+  const pere = typeof CT_ARBRE !== 'undefined' ? CT_ARBRE[code] : null, ePere = pere ? ctEtat(pere, aid).e : 'ok';
+  const avert = pere && ePere !== 'ok' ? `<div style="background:#fff4dc;border:1px solid #f6c35c;color:#7a4a00;border-radius:8px;padding:6px 10px;margin-bottom:6px">⚠ ${ctNom(pere)} non acquis : ${esc(k.nom)} ne pourra pas être validé dans l’arbre tant que le ${ctNom(pere)} n’est pas acquis.</div>` : '';
   const lienF = code === 'VSAVM' ? ` · <button class="text-xs text-primary-600 hover:underline" onclick="$('cond-modal').classList.add('hidden');fvOuvrir(${aid},${an})">📝 Fiche de suivi VSAV M${fvGet(aid, an) ? (fvGet(aid, an).tr ? ' (transmise)' : ' (en cours)') : ''}</button>` : '';
-  $('cond-info').innerHTML = lienF.replace(' · ', '') + (lienF ? '<br>' : '') + `<b>${esc(agentName(agentById(aid)))}</b> · ${esc(k.nom)} ${an} : <b>${fmtH(v.h)} h</b>${k.obj ? ' / ' + fmtH(k.obj) + ' h' : ''}${plus ? ` → <b style="color:#1f7a3d">${fmtH(v.h + plus)} h</b> après enregistrement` : ''}${k.obj && v.h + plus >= k.obj ? ' ✅ objectif atteint' : ''}
+  $('cond-info').innerHTML = avert + lienF.replace(' · ', '') + (lienF ? '<br>' : '') + `<b>${esc(agentName(agentById(aid)))}</b> · ${esc(k.nom)} ${an} : <b>${fmtH(v.h)} h</b>${k.obj ? ' / ' + fmtH(k.obj) + ' h' : ''}${plus ? ` → <b style="color:#1f7a3d">${fmtH(v.h + plus)} h</b> après enregistrement` : ''}${k.obj && v.h + plus >= k.obj ? ' ✅ objectif atteint' : ''}
     ${v.ss.length ? `<table>${v.ss.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(x => `<tr><td>${x.date ? frDate(x.date) : 'sans date'}</td><td>${fmtH(x.heures)} h</td><td>${esc(x.conditions || '')}</td><td>${esc(x.formateurId ? agentName(agentById(x.formateurId)) : '')}</td><td style="text-align:right"><button class="text-xs text-ink-500 hover:underline" onclick="condSuppr('${x.id}')">Supprimer</button></td></tr>`).join('')}</table>` : ''}`;
 }
 function condEnregistrer(){
@@ -7100,16 +7102,16 @@ function ctHeures(code, aid){ const L = Object.values(data.seances || {}).filter
 function ctEtat(code, aid){
   const a = agentById(aid); if (!a) return {e: 'lock'};
   const c = compByCode(code), obj = c ? +c.objectif || 0 : 0, h = ctHeures(code, aid);
-  const desc = Object.keys(CT_ARBRE).filter(k => { let p = CT_ARBRE[k]; while (p) { if (p === code) return true; p = CT_ARBRE[p]; } return false; });
-  const acquis = _agentCods43(a).includes(code) || (obj && h >= obj) || desc.some(k => _agentCods43(a).includes(k));
-  if (acquis) return {e: 'ok', h, obj};
+  // Hiérarchie stricte par étage : une case ne peut être acquise que si la case du dessus l'est
+  const propre = _agentCods43(a).includes(code) || (obj && h >= obj);
   const par = CT_ARBRE[code], parOk = !par || ctEtat(par, aid).e === 'ok';
-  if (!parOk) return {e: 'lock', h, obj, par};
+  if (!parOk) return {e: propre ? 'att' : 'lock', h, obj, par};
+  if (propre) return {e: 'ok', h, obj};
   return {e: h > 0 ? 'run' : 'open', h, obj};
 }
 function ctNoeud(code, aid, tag){
   const st = ctEtat(code, aid), c = compByCode(code), nom = ctNom(code);
-  const lbl = st.e === 'ok' ? '✓ Acquis' : st.e === 'run' ? 'En cours' : st.e === 'open' ? 'Débloqué : à commencer' : 'Verrouillé · après ' + ctNom(st.par);
+  const lbl = st.e === 'ok' ? '✓ Acquis' : st.e === 'run' ? 'En cours' : st.e === 'open' ? 'Débloqué : à commencer' : st.e === 'att' ? 'Validé, en attente du ' + ctNom(st.par) : 'Verrouillé · après ' + ctNom(st.par);
   const h = st.h ? fmtH(st.h).replace(',0', '') + ' h' + (st.obj ? ' / ' + fmtH(st.obj).replace(',0', '') + ' h' : '') : (st.obj ? '0 / ' + fmtH(st.obj).replace(',0', '') + ' h' : '');
   const pct = st.obj ? Math.min(100, Math.round((st.h || 0) / st.obj * 100)) : 0;
   return `<div class="ct-n ${st.e}" title="${esc((c && c.nom) || nom)} — ${esc(lbl)}">${tag ? `<span class="tag">${tag}</span>` : ''}<span class="bd">${nom.replace(' ', '<br>')}</span><span style="flex:1;min-width:0"><b>${esc(nom)}</b><small>${esc(lbl)}${h ? ' · ' + h : ''}</small>${st.obj && st.e !== 'ok' && st.e !== 'lock' ? `<span class="bar"><i style="width:${pct}%"></i></span>` : ''}</span></div>`;
@@ -7129,7 +7131,7 @@ function renderCtArbre(){
         <div class="ct-lv two ct-l3"><div>${ctNoeud('COD2', aid)}</div><div>${ctNoeud('CODECH', aid)}</div></div></div><div></div></div>
     </div>
     <div class="ct-side"><p>Branche à part</p>${ctNoeud('COD4', aid, 'NAUTIQUE')}<div class="ct-sub">${s4}</div></div></div>
-    <div class="ct-leg"><span><i style="border-color:#2f9e5b;background:#2f9e5b"></i>Acquis</span><span><i style="border-color:#f29d05;background:#fff4dc"></i>En cours</span><span><i style="border-color:#2f5597;background:#e8eefb"></i>Débloqué</span><span><i style="border-color:#d5dae3;background:#f6f7f9"></i>Verrouillé</span><span>Acquis = coché dans Personnel ou objectif d’heures atteint</span></div></div>`;
+    <div class="ct-leg"><span><i style="border-color:#2f9e5b;background:#2f9e5b"></i>Acquis</span><span><i style="border-color:#f29d05;background:#fff4dc"></i>En cours</span><span><i style="border-color:#2f5597;background:#e8eefb"></i>Débloqué</span><span><i style="border-color:#c98a1a;background:#fff1d6"></i>Validé, en attente de l’étage du dessus</span><span><i style="border-color:#d5dae3;background:#f6f7f9"></i>Verrouillé</span><span>Hiérarchie par étage : une case n’est acquise que si celle du dessus l’est (coché dans Personnel ou objectif d’heures atteint)</span></div></div>`;
 }
 const _renderCompetences70 = renderCompetences;
 renderCompetences = function(){ _renderCompetences70(); try { renderCtArbre(); } catch (e) { console.warn(e); } };
