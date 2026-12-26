@@ -249,7 +249,8 @@ button.naut-t:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,33,
 .st-t:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,33,61,.12)}.st-t .ic{width:46px;height:46px;border-radius:13px;background:#c82026;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;letter-spacing:.04em}
 .st-t b.nm{font-size:16px;color:var(--ink);line-height:1.2}.st-t .dt{font-size:12.5px;color:#6b7387}.st-t .mo{font-size:12.5px;color:#1f3864;font-weight:600;line-height:1.3}
 .st-t .res{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}.st-t .res.ok{background:#dff3e4;color:#1f7a3d}.st-t .res.ko{background:#fde8e6;color:#c82026}
-.st-t .nv{position:absolute;top:12px;right:12px;background:#f2b705;color:#14213d;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;letter-spacing:.03em}
+.st-t .st-tit{font-size:14px;font-weight:800;color:#14213d;line-height:1.25;width:100%;padding-bottom:8px;border-bottom:2px solid #e3e8f2;margin-bottom:8px}.st-t .st-ligne{display:flex;align-items:center;gap:10px;width:100%}
+.st-t .nv{margin-left:auto;background:#f2b705;color:#14213d;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;letter-spacing:.03em}
 .secr-n{margin-left:auto;background:#f2b705;color:#14213d;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px}.secr-n.hidden{display:none}
 .ct-wrap{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:22px;padding:22px 20px 26px;align-items:start}@media (max-width:760px){.ct-wrap{grid-template-columns:1fr}}
 .ct-main{display:flex;flex-direction:column;align-items:stretch}.ct-lv{display:flex;justify-content:center}.ct-lv.two{display:grid;grid-template-columns:1fr 1fr}.ct-lv.two>div{display:flex;justify-content:center}
@@ -3124,10 +3125,10 @@ function renderSecretariat(){
   $('st-grid').innerHTML = D.map(d => { const a = agentById(d.aid), dt = new Date(d.t), e = secrEtat(d, M);
     const act = e === 'cours' ? `<button class="v" onclick="event.stopPropagation();secrMarquer('${d.k}','S')" title="Valider : ranger dans Traitées">✓ Valider</button><button class="s" onclick="event.stopPropagation();secrMarquer('${d.k}','X')" title="Supprimer de l’onglet">🗑</button>`
       : `<button onclick="event.stopPropagation();secrMarquer('${d.k}','')" title="Remettre dans En cours">↩ Remettre en cours</button>${e === 'ok' ? `<button class="s" onclick="event.stopPropagation();secrMarquer('${d.k}','X')" title="Supprimer de l’onglet">🗑</button>` : ''}`;
-    return `<div class="st-t etat-${e}" role="button" tabindex="0" onclick="secrOuvrir('${d.k}')" title="Télécharger ${d.type === 'ari' ? 'le relevé au format ODS' : 'la fiche en PDF'}">${secrNouveau(d) ? '<span class="nv">NOUVEAU</span>' : e === 'ok' ? '<span class="nv" style="background:#2f9e5b;color:#fff">TRAITÉ</span>' : e === 'sup' ? '<span class="nv" style="background:#9aa3b5;color:#fff">CORBEILLE</span>' : ''}
-      <span class="ic" style="${d.fmt === 'ODS' ? 'background:#1f7a3d' : ''}">${d.fmt}</span>
+    return `<div class="st-t etat-${e}" role="button" tabindex="0" onclick="secrOuvrir('${d.k}')" title="Télécharger ${d.type === 'ari' ? 'le relevé au format ODS' : 'la fiche en PDF'}">
+      <span class="mo st-tit">${esc(d.motif)}</span>
+      <span class="st-ligne"><span class="ic" style="${d.fmt === 'ODS' ? 'background:#1f7a3d' : ''}">${d.fmt}</span>${secrNouveau(d) ? '<span class="nv">NOUVEAU</span>' : e === 'ok' ? '<span class="nv" style="background:#2f9e5b;color:#fff">TRAITÉ</span>' : e === 'sup' ? '<span class="nv" style="background:#9aa3b5;color:#fff">CORBEILLE</span>' : ''}</span>
       <span><b class="nm">${esc(a ? a.nom + ' ' + a.prenom : 'Agent inconnu')}</b><br><span class="dt">Transmise le ${dt.toLocaleDateString('fr-FR')} à ${dt.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})}</span></span>
-      <span class="mo">${esc(d.motif)}</span>
       ${d.type === 'fiche' ? `<span class="res ${d.v.apte ? 'ok' : 'ko'}">${d.v.apte ? 'APTE' : 'INAPTE'} · ${d.v.c.filter(x => x === 'A').length}/${FV_ITEMS.length}</span>` : `<span class="res ok" style="background:#e8eefb;color:#2f5597">Contrôle : ${esc(d.v.ctrl || '—')}</span>`}
       <span class="act">${act}</span></div>`; }).join('')
     || `<p class="text-sm text-ink-500">${f === 'ok' ? 'Aucun document traité.' : f === 'sup' ? 'La corbeille est vide.' : tous.length ? 'Aucun document en cours : tout est traité 👍' : 'Aucun document transmis pour le moment. Les fiches de formation et les relevés ARI apparaîtront ici dès qu’ils seront transmis.'}</p>`;
