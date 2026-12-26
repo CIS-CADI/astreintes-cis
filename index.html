@@ -243,7 +243,9 @@ button.naut-t:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,33,
 .fv .sigh{font-family:Cambria,Georgia,serif;font-weight:700;font-size:14px;text-align:center;padding:6px}.fv .sig input{width:100%;border:0;padding:12px 8px;font-size:13px;text-align:center;background:transparent}
 .fv-etat{font-size:13px;margin-bottom:8px;padding:8px 12px;border-radius:10px;background:#f4f6fa}.fv-etat.tr{background:#dff3e4;color:#1f7a3d}
 .st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
-.st-t{position:relative;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;padding:16px;border-radius:18px;border:1px solid var(--bord);background:linear-gradient(160deg,#fff 0%,#f4f6fb 100%);box-shadow:0 4px 14px rgba(20,33,61,.06);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.st-t{position:relative;min-height:190px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;padding:16px;border-radius:18px;border:1px solid var(--bord);background:linear-gradient(160deg,#fff 0%,#f4f6fb 100%);box-shadow:0 4px 14px rgba(20,33,61,.06);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.st-t .act{display:flex;gap:6px;width:100%;margin-top:6px}.st-t .act button{flex:1;border:1px solid var(--bord);background:#fff;border-radius:9px;padding:5px 4px;font-size:12px;font-weight:700;color:#4b5263}.st-t .act button:hover{background:#eef2f9}.st-t .act button.v{color:#1f7a3d;border-color:#bfe6cd}.st-t .act button.v:hover{background:#e3f4e9}.st-t .act button.s{color:#c82026;border-color:#f5c2be;flex:0 0 38px}.st-t .act button.s:hover{background:#fde8e6}
+.st-t.etat-ok{opacity:.8;background:linear-gradient(160deg,#fff 0%,#eef8f1 100%)}.st-t.etat-sup{opacity:.7;background:#f6f7f9}
 .st-t:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,33,61,.12)}.st-t .ic{width:46px;height:46px;border-radius:13px;background:#c82026;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;letter-spacing:.04em}
 .st-t b.nm{font-size:16px;color:var(--ink);line-height:1.2}.st-t .dt{font-size:12.5px;color:#6b7387}.st-t .mo{font-size:12.5px;color:#1f3864;font-weight:600;line-height:1.3}
 .st-t .res{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}.st-t .res.ok{background:#dff3e4;color:#1f7a3d}.st-t .res.ko{background:#fde8e6;color:#c82026}
@@ -1383,7 +1385,7 @@ nav.sticky{box-shadow:0 2px 8px rgba(20,33,61,.06)}
     <section id="view-secretariat" class="view hidden space-y-5">
       <div class="card overflow-hidden">
         <div class="card-head"><div><h2>Secrétariat</h2><p>Documents transmis : fiches de formation (PDF) et relevés ARI (ODS). Touchez un carré pour le télécharger.</p></div>
-          <div class="flex gap-2 flex-wrap items-center"><input id="st-q" class="sel" style="width:200px" placeholder="Rechercher un agent…" oninput="renderSecretariat()"><select id="st-f" class="sel" onchange="renderSecretariat()"><option value="">Toutes les fiches</option><option value="new">Nouvelles uniquement</option></select></div></div>
+          <div class="flex gap-2 flex-wrap items-center"><input id="st-q" class="sel" style="width:200px" placeholder="Rechercher un agent…" oninput="renderSecretariat()"><select id="st-f" class="sel" onchange="renderSecretariat()"><option value="">📥 En cours</option><option value="new">🆕 Nouvelles uniquement</option><option value="ok">✅ Traitées</option><option value="sup">🗑 Corbeille</option></select></div></div>
         <div class="p-5"><div id="st-grid" class="st-grid"></div></div>
       </div>
     </section>
@@ -3096,18 +3098,39 @@ function secrDocs(){
   return F.concat(A).sort((a, b) => b.t - a.t);
 }
 function secrVus(){ try { return JSON.parse(localStorage.getItem('secrVus_' + (currentUser && currentUser.id)) || '{}'); } catch (e) { return {}; } }
-function secrNouveau(d){ return (secrVus()[d.k] || 0) < d.t; }
-function majSecrN(){ const b = $('secr-n'); if (!b || !voitSecretariat()) return; const n = secrDocs().filter(secrNouveau).length; b.textContent = n; b.classList.toggle('hidden', !n); }
+function secrNouveau(d){ return (secrVus()[d.k] || 0) < d.t && secrEtat(d) === 'cours'; }
+// État au secrétariat : « traité » (S:) ou « supprimé » (X:), mémorisé dans les accusés de lecture de la secrétaire (et sur l'appareil)
+function secrMarques(){ const m = {}; try { Object.assign(m, JSON.parse(localStorage.getItem('secrEtat_' + currentUser.id) || '{}')); } catch (e) {}
+  Object.values(data.lus || {}).forEach(l => Object.entries(l || {}).forEach(([k, v]) => { if (/^[SX]:/.test(k) && (!m[k] || m[k] < v)) m[k] = v; })); return m; }
+function secrEtat(d, M){ M = M || secrMarques(); const s = M['S:' + d.k] || 0, x = M['X:' + d.k] || 0; if (x >= d.t && x >= s) return 'sup'; if (s >= d.t) return 'ok'; return 'cours'; }
+function secrMarquer(k, t){
+  const d = secrDocs().find(z => z.k === k); if (!d) return;
+  if (t === 'X' && !confirm('Supprimer ce document de l’onglet Secrétariat ?\n\nIl part dans la corbeille (récupérable). Les données d’origine ne sont pas effacées.')) return;
+  const me = currentUser.id, l = Object.assign({}, data.lus[me] || {}), loc = (() => { try { return JSON.parse(localStorage.getItem('secrEtat_' + me) || '{}'); } catch (e) { return {}; } })();
+  ['S:', 'X:'].forEach(p => { delete l[p + k]; delete loc[p + k]; });
+  if (t) { l[t + ':' + k] = Date.now(); loc[t + ':' + k] = Date.now(); }
+  data.lus[me] = l; try { localStorage.setItem('secrEtat_' + me, JSON.stringify(loc)); } catch (e) {}
+  if (!t) Object.values(data.lus).forEach(x => { if (x) { delete x['S:' + k]; delete x['X:' + k]; } });
+  saveData(); renderSecretariat();
+  showToast(t === 'S' ? 'Document validé : rangé dans « Traitées »' : t === 'X' ? 'Document mis à la corbeille' : 'Document remis dans « En cours »');
+}
+function majSecrN(){ const b = $('secr-n'); if (!b || !voitSecretariat()) return; const M = secrMarques(), n = secrDocs().filter(d => secrEtat(d, M) === 'cours' && (secrVus()[d.k] || 0) < d.t).length; b.textContent = n; b.classList.toggle('hidden', !n); }
 function renderSecretariat(){
   if (!voitSecretariat()) return;
-  const q = ($('st-q').value || '').trim().toLowerCase(), f = $('st-f').value, D = secrDocs().filter(d => (!q || (agentName(agentById(d.aid)) || '').toLowerCase().includes(q)) && (!f || secrNouveau(d)));
-  $('st-grid').innerHTML = D.map(d => { const a = agentById(d.aid), dt = new Date(d.t);
-    return `<button class="st-t" onclick="secrOuvrir('${d.k}')" title="Télécharger ${d.type === 'ari' ? 'le relevé au format ODS' : 'la fiche en PDF'}">${secrNouveau(d) ? '<span class="nv">NOUVEAU</span>' : ''}
+  const M = secrMarques(), q = ($('st-q').value || '').trim().toLowerCase(), f = $('st-f').value, tous = secrDocs();
+  const D = tous.filter(d => { const e = secrEtat(d, M); return (!q || (agentName(agentById(d.aid)) || '').toLowerCase().includes(q)) && (f === 'ok' ? e === 'ok' : f === 'sup' ? e === 'sup' : f === 'new' ? secrNouveau(d) : e === 'cours'); });
+  const nb = e => tous.filter(d => secrEtat(d, M) === e).length;
+  [...$('st-f').options].forEach(o => { const base = o.textContent.replace(/\s*\(\d+\)$/, ''); o.textContent = base + (o.value === '' ? ` (${nb('cours')})` : o.value === 'ok' ? ` (${nb('ok')})` : o.value === 'sup' ? ` (${nb('sup')})` : ''); });
+  $('st-grid').innerHTML = D.map(d => { const a = agentById(d.aid), dt = new Date(d.t), e = secrEtat(d, M);
+    const act = e === 'cours' ? `<button class="v" onclick="event.stopPropagation();secrMarquer('${d.k}','S')" title="Valider : ranger dans Traitées">✓ Valider</button><button class="s" onclick="event.stopPropagation();secrMarquer('${d.k}','X')" title="Supprimer de l’onglet">🗑</button>`
+      : `<button onclick="event.stopPropagation();secrMarquer('${d.k}','')" title="Remettre dans En cours">↩ Remettre en cours</button>${e === 'ok' ? `<button class="s" onclick="event.stopPropagation();secrMarquer('${d.k}','X')" title="Supprimer de l’onglet">🗑</button>` : ''}`;
+    return `<div class="st-t etat-${e}" role="button" tabindex="0" onclick="secrOuvrir('${d.k}')" title="Télécharger ${d.type === 'ari' ? 'le relevé au format ODS' : 'la fiche en PDF'}">${secrNouveau(d) ? '<span class="nv">NOUVEAU</span>' : e === 'ok' ? '<span class="nv" style="background:#2f9e5b;color:#fff">TRAITÉ</span>' : e === 'sup' ? '<span class="nv" style="background:#9aa3b5;color:#fff">CORBEILLE</span>' : ''}
       <span class="ic" style="${d.fmt === 'ODS' ? 'background:#1f7a3d' : ''}">${d.fmt}</span>
       <span><b class="nm">${esc(a ? a.nom + ' ' + a.prenom : 'Agent inconnu')}</b><br><span class="dt">Transmise le ${dt.toLocaleDateString('fr-FR')} à ${dt.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})}</span></span>
       <span class="mo">${esc(d.motif)}</span>
-      ${d.type === 'fiche' ? `<span class="res ${d.v.apte ? 'ok' : 'ko'}">${d.v.apte ? 'APTE' : 'INAPTE'} · ${d.v.c.filter(x => x === 'A').length}/${FV_ITEMS.length}</span>` : `<span class="res ok" style="background:#e8eefb;color:#2f5597">Contrôle : ${esc(d.v.ctrl || '—')}</span>`}</button>`; }).join('')
-    || `<p class="text-sm text-ink-500">${secrDocs().length ? 'Aucune fiche ne correspond.' : 'Aucun document transmis pour le moment. Les fiches de formation et les relevés ARI apparaîtront ici dès qu’ils seront transmis.'}</p>`;
+      ${d.type === 'fiche' ? `<span class="res ${d.v.apte ? 'ok' : 'ko'}">${d.v.apte ? 'APTE' : 'INAPTE'} · ${d.v.c.filter(x => x === 'A').length}/${FV_ITEMS.length}</span>` : `<span class="res ok" style="background:#e8eefb;color:#2f5597">Contrôle : ${esc(d.v.ctrl || '—')}</span>`}
+      <span class="act">${act}</span></div>`; }).join('')
+    || `<p class="text-sm text-ink-500">${f === 'ok' ? 'Aucun document traité.' : f === 'sup' ? 'La corbeille est vide.' : tous.length ? 'Aucun document en cours : tout est traité 👍' : 'Aucun document transmis pour le moment. Les fiches de formation et les relevés ARI apparaîtront ici dès qu’ils seront transmis.'}</p>`;
   majSecrN();
 }
 function secrOuvrir(k){
