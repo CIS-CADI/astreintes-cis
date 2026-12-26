@@ -1987,7 +1987,7 @@ function setSync(st){
 function setBusy(on, msg){ $('busy').classList.toggle('hidden', !on); if (msg) $('busy-msg').textContent = msg; }
 function normalize(d){
   d.config = d.config || {effectifMin:6};
-  if (!Array.isArray(d.config.cods) || !d.config.cods.length) d.config.cods = ['COD1', 'COD2', 'COD3', 'COD4', 'CODMEA', 'CODECH'];
+  if (!Array.isArray(d.config.cods) || !d.config.cods.length) d.config.cods = ['COD1', 'COD2', 'COD3', 'COD4', 'CODECH'];
   ['dispos','garde','gipsi','entretien'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
   d.vehicules = d.vehicules || []; d.semaines = d.semaines || []; d.agents = d.agents || [];
   if (typeof d.messageImportant !== 'string') d.messageImportant = '';
@@ -2001,7 +2001,7 @@ function normalize(d){
   d.menus.labels = d.menus.labels || {}; d.menus.vis = d.menus.vis || {}; d.menus.custom = Array.isArray(d.menus.custom) ? d.menus.custom : [];
   if (!d.lus || typeof d.lus !== 'object' || Array.isArray(d.lus)) d.lus = {};
   if (!d.formation || typeof d.formation !== 'object') d.formation = {formateurs:[], competences:[]};
-  const c6 = L => Array.isArray(L) && L.includes('COD6') ? [...new Set(L.map(x => x === 'COD6' ? 'CODECH' : x))] : L;   // COD 6 fusionné dans CODECH
+  const FUS = {COD6: 'CODECH', CODMEA: 'CODECH'}, c6 = L => Array.isArray(L) && L.some(x => FUS[x]) ? [...new Set(L.map(x => FUS[x] || x))] : L;   // COD 6 et COD MEA fusionnés dans CODECH
   (d.agents || []).forEach(a => { if (a && Array.isArray(a.cod)) a.cod = c6(a.cod); }); if (d.config && Array.isArray(d.config.cods)) d.config.cods = c6(d.config.cods);
   d.formation.formateurs = d.formation.formateurs || []; d.formation.competences = d.formation.competences || [];
   d.formation.competences.forEach(c => { c.participants = c.participants || []; c.types = c.types && c.types.length ? c.types : ['Non précisé']; if (c.objectif == null) c.objectif = 8; });
@@ -2009,6 +2009,22 @@ function normalize(d){
   if (!d.arbre || !Array.isArray(d.arbre.branches)) d.arbre = {branches: []};
   d.arbre.branches.forEach(b => { b.items = b.items || []; });
   if (!d.cps || typeof d.cps !== 'object' || Array.isArray(d.cps)) d.cps = {};
+  // Fusion des compétences de conduite (COD 6, COD MEA → CODECH) : formation, séances et arbre de compétences
+  Object.entries(FUS).forEach(([de, vers]) => {
+    const C = d.formation.competences, src = C.find(c => c.code === de);
+    if (src) { const dst = C.find(c => c.code === vers);
+      if (dst) { src.participants.forEach(p => { const q = dst.participants.find(x => x.id === p.id); if (!q) dst.participants.push(p); else if (p.role === 'Formateur') q.role = 'Formateur'; }); d.formation.competences = C.filter(c => c !== src); }
+      else { src.code = vers; if (!src.nom || /mea|6/i.test(src.nom)) src.nom = 'COD ECH'; } }
+    Object.values(d.seances || {}).forEach(x => { if (x && x.comp === de) x.comp = vers; });
+    if (d.arbre && Array.isArray(d.arbre.branches)) {
+      const tous = d.arbre.branches.flatMap(b => (b.items || []).map(it => ({b, it}))), cle = it => String(it.lien || it.nom || '').toUpperCase().replace(/\s+/g, '');
+      const cible = tous.find(x => cle(x.it) === vers);
+      tous.filter(x => cle(x.it) === de).forEach(x => {
+        if (cible) { Object.values(d.cps).forEach(cp => { if (cp && cp[x.it.id]) { if (!cp[cible.it.id] || (cp[cible.it.id].n || 0) < (cp[x.it.id].n || 0)) cp[cible.it.id] = cp[x.it.id]; delete cp[x.it.id]; } }); x.b.items = x.b.items.filter(i => i !== x.it); if (!cible.it.lien) cible.it.lien = vers; }
+        else { x.it.nom = vers; x.it.lien = vers; } });
+      if (cible && !cible.it.lien && d.formation.competences.some(c => c.code === vers)) cible.it.lien = vers;
+    }
+  });
   d.agents.forEach((a, i) => { if (a.ordre == null) a.ordre = 500 + i; if (a.sog == null) a.sog = false; });
 }
 // Découpe les données en petites clés : chaque agent n'écrit que les siennes (pas de conflit entre agents)
@@ -2742,7 +2758,7 @@ function populateSelects(){
 
 // ==================== PERSONNEL ====================
 // ==================== PERSONNEL : conduite, tri, filtres ====================
-const CODS_DEFAUT = ['COD1', 'COD2', 'COD3', 'COD4', 'CODMEA', 'CODECH'];   // COD 6 fusionné dans CODECH
+const CODS_DEFAUT = ['COD1', 'COD2', 'COD3', 'COD4', 'CODECH'];   // COD 6 et COD MEA fusionnés dans CODECH
 let agentsSort = {k: '', dir: 1};
 function codList(){ return (data.config.cods && data.config.cods.length) ? data.config.cods : CODS_DEFAUT; }
 // Compétences de conduite détenues : saisies dans Personnel, ou à défaut déduites des inscriptions à la formation conduite
@@ -3502,7 +3518,7 @@ const SUIVI_DEF = [
   {code: 'CCF', nom: 'COD CCF', obj: 8, leg: 'CCF 8h'},
   {code: 'VLHR', nom: 'COD VLHR', obj: 0},
   {code: 'COD1', nom: 'COD EP', obj: 4, leg: 'COD 1EP 4h'},
-  {code: 'CODMEA', nom: 'COD MEA', obj: 4, leg: 'COD MEA 4h'},
+  {code: 'CODECH', nom: 'COD ECH', obj: 4, leg: 'COD ECH 4h'},
   {code: 'COD4E', nom: 'COD 4 ÉTÉ', obj: 0, types: ['Navigation', 'Sauvetage / personne à l’eau', 'Remorquage', 'Cartographie / GPS', 'Exercice d’intervention', 'Non précisé']},
   {code: 'COD4H', nom: 'COD 4 HIVER', obj: 0, types: ['Navigation', 'Sauvetage / personne à l’eau', 'Remorquage', 'Cartographie / GPS', 'Exercice d’intervention', 'Non précisé']}];
 const SUIVI_EQ = {1: ['EQUIPE 1', '#8496b0', [132, 150, 176]], 2: ['EQUIPE 2', '#7030a0', [112, 48, 160]], 3: ['EQUIPE 3', '#385623', [56, 86, 35]], 4: ['EQUIPE 4', '#00b050', [0, 176, 80]], 0: ['SANS ÉQUIPE', '#6b7387', [107, 115, 135]]};
@@ -3866,7 +3882,7 @@ function renderFormationReglages(c){
 
 function addFormComp(){
   if (!isFormateur()) return;
-  const sugg = ['COD1', 'COD2', 'COD3', 'COD4', 'COD5', 'COD0', 'CODMEA'].find(x => !compByCode(x)) || '';
+  const sugg = ['COD1', 'COD2', 'COD3', 'COD4', 'COD5', 'COD0', 'CODECH'].find(x => !compByCode(x)) || '';
   const code = (prompt('Code de la nouvelle compétence de conduite (ex. COD5) :', sugg) || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (!code) return;
   if (compByCode(code)) { formComp = code; renderFormation(); return showToast(code + ' existe déjà'); }
