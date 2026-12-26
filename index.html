@@ -2010,11 +2010,12 @@ function normalize(d){
   d.arbre.branches.forEach(b => { b.items = b.items || []; });
   if (!d.cps || typeof d.cps !== 'object' || Array.isArray(d.cps)) d.cps = {};
   // Fusion des compétences de conduite (COD 6, COD MEA → CODECH) : formation, séances et arbre de compétences
+  d.formation.competences.forEach(c => { if (c.code === 'CODECH' && /^(cod\s*ech|cod\s*mea|codmea)$/i.test(String(c.nom || '').trim())) c.nom = 'CODECH'; });   // la compétence et l'UV s'appellent CODECH
   Object.entries(FUS).forEach(([de, vers]) => {
     const C = d.formation.competences, src = C.find(c => c.code === de);
     if (src) { const dst = C.find(c => c.code === vers);
       if (dst) { src.participants.forEach(p => { const q = dst.participants.find(x => x.id === p.id); if (!q) dst.participants.push(p); else if (p.role === 'Formateur') q.role = 'Formateur'; }); d.formation.competences = C.filter(c => c !== src); }
-      else { src.code = vers; src.nom = vers === 'COD2' ? 'COD 2' : 'COD ECH'; } }
+      else { src.code = vers; src.nom = vers === 'COD2' ? 'COD 2' : 'CODECH'; } }
     Object.values(d.seances || {}).forEach(x => { if (x && x.comp === de) x.comp = vers; });
     if (d.arbre && Array.isArray(d.arbre.branches)) {
       const tous = d.arbre.branches.flatMap(b => (b.items || []).map(it => ({b, it}))), cle = it => String(it.lien || it.nom || '').toUpperCase().replace(/\s+/g, '');
@@ -3518,7 +3519,7 @@ const SUIVI_DEF = [
   {code: 'COD2', nom: 'COD CCF', obj: 8, leg: 'CCF 8h'},
   {code: 'VLHR', nom: 'COD VLHR', obj: 0},
   {code: 'COD1', nom: 'COD EP', obj: 4, leg: 'COD 1EP 4h'},
-  {code: 'CODECH', nom: 'COD MEA', obj: 4, leg: 'COD MEA 4h'},
+  {code: 'CODECH', nom: 'CODECH', obj: 4, leg: 'CODECH 4h'},
   {code: 'COD4E', nom: 'COD 4 ÉTÉ', obj: 0, types: ['Navigation', 'Sauvetage / personne à l’eau', 'Remorquage', 'Cartographie / GPS', 'Exercice d’intervention', 'Non précisé']},
   {code: 'COD4H', nom: 'COD 4 HIVER', obj: 0, types: ['Navigation', 'Sauvetage / personne à l’eau', 'Remorquage', 'Cartographie / GPS', 'Exercice d’intervention', 'Non précisé']}];
 const SUIVI_EQ = {1: ['EQUIPE 1', '#8496b0', [132, 150, 176]], 2: ['EQUIPE 2', '#7030a0', [112, 48, 160]], 3: ['EQUIPE 3', '#385623', [56, 86, 35]], 4: ['EQUIPE 4', '#00b050', [0, 176, 80]], 0: ['SANS ÉQUIPE', '#6b7387', [107, 115, 135]]};
@@ -7097,8 +7098,8 @@ renderCompetences = function(){ _renderCompetences42();
 
 // ==================== ARBRE DE LA FORMATION CONDUITE (COD 0 → COD 1 / VSAV M ; COD 1 → COD 2 / COD ECH ; COD 4 à part) ====================
 const CT_ARBRE = {COD0: null, COD1: 'COD0', VSAVM: 'COD0', COD2: 'COD1', CODECH: 'COD1', COD4: null};
-const CT_ALIAS = {COD1: 'COD EP', COD2: 'COD CCF', CODECH: 'COD MEA'};
-const ctNom = c => c === 'VSAVM' ? 'VSAV M' : c === 'CODECH' ? 'COD ECH' : String(c).replace(/^COD(\d)$/, 'COD $1');
+const CT_ALIAS = {COD1: 'COD EP', COD2: 'COD CCF'};
+const ctNom = c => c === 'VSAVM' ? 'VSAV M' : c === 'CODECH' ? 'CODECH' : String(c).replace(/^COD(\d)$/, 'COD $1');
 function ctHeures(code, aid){ const L = Object.values(data.seances || {}).filter(x => x && x.agentId === aid && (x.comp === code || (code === 'COD4' && (x.comp === 'COD4E' || x.comp === 'COD4H')))); return L.reduce((t, x) => t + (+x.heures || 0), 0); }
 function ctEtat(code, aid){
   const a = agentById(aid); if (!a) return {e: 'lock'};
@@ -7123,7 +7124,7 @@ function renderCtArbre(){
   const lc = code => ctEtat(code, aid).e === 'ok' ? '#2f9e5b' : '#d5dae3';
   const s4 = ['COD4E', 'COD4H'].map(k => { const h = ctHeures(k, aid) + (k === 'COD4E' ? Object.values(data.seances || {}).filter(x => x && x.agentId === aid && x.comp === 'COD4' && cod4Saison(x) === 'COD4E').reduce((t, x) => t + (+x.heures || 0), 0) : Object.values(data.seances || {}).filter(x => x && x.agentId === aid && x.comp === 'COD4' && cod4Saison(x) === 'COD4H').reduce((t, x) => t + (+x.heures || 0), 0));
     return `<span class="${h ? 'on' : ''}">${k === 'COD4E' ? '☀️ Été' : '❄️ Hiver'}<br>${fmtH(h).replace(',0', '')} h</span>`; }).join('');
-  el.innerHTML = `<div class="card overflow-hidden"><div class="card-head"><div><h3>Arbre de la formation conduite</h3><p>${esc(agentName(a))} · le socle COD 0 ouvre le COD 1 et le VSAV M ; le COD 1 ouvre ensuite le COD 2 et le COD ECH. Le COD 4 est une branche à part.</p></div></div>
+  el.innerHTML = `<div class="card overflow-hidden"><div class="card-head"><div><h3>Arbre de la formation conduite</h3><p>${esc(agentName(a))} · le socle COD 0 ouvre le COD 1 et le VSAV M ; le COD 1 ouvre ensuite le COD 2 et le CODECH. Le COD 4 est une branche à part.</p></div></div>
     <div class="ct-wrap"><div class="ct-main">
       <div class="ct-lv">${ctNoeud('COD0', aid, 'SOCLE')}</div>
       <div class="ct-split" style="--lc:${lc('COD0')}"><i class="c"></i><i class="h"></i><i class="l"></i><i class="r"></i></div>
