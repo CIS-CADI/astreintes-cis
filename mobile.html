@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Astreintes – mode mobile</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#14213d">
+<script>
+  // Sur un vrai téléphone, le mode mobile est inutile : retour direct à l'appli
+  try { if (Math.min(screen.width, innerWidth) <= 767) location.replace('index.html'); } catch (e) {}
+  function modePC(){ try { localStorage.setItem('affMode', 'pc'); } catch (e) {} location.href = 'index.html'; }
+</script>
+<style>
+  html,body{margin:0;height:100%;font-family:Roboto,Arial,sans-serif}
+  body{background:radial-gradient(1200px 700px at 15% -10%,#2a4378 0,transparent 60%),linear-gradient(160deg,#14213d 0%,#0b1426 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden}
+  .barre{display:flex;align-items:center;gap:14px;color:#fff}
+  .barre img{width:40px;height:40px}
+  .barre b{font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+  .barre button{display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;cursor:pointer}
+  .barre button:hover{background:rgba(255,255,255,.18)}
+  .barre svg{width:20px;height:20px}
+  .tel{position:relative;width:min(412px,calc((100vh - 110px) * .48));height:calc(100vh - 92px);max-height:900px;border-radius:44px;padding:12px;background:#0d0f14;box-shadow:0 0 0 2px #3a3f4b,0 30px 80px rgba(0,0,0,.55)}
+  iframe{width:100%;height:100%;border:0;border-radius:33px;background:#f4f5f7;display:block}
+</style>
+</head><body>
+  <div class="barre"><img src="logo-cis.webp" alt=""><b>Aperçu mobile</b>
+    <button onclick="modePC()" title="Revenir à l'affichage plein écran PC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M12 16.5v4"/></svg>Mode PC</button></div>
+  <div class="tel"><iframe src="index.html?m=1" title="Astreintes en mode mobile"></iframe></div>
+</body></html>
