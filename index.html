@@ -242,6 +242,13 @@ button.naut-t:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,33,
 .fv .mention{display:flex;justify-content:space-around;font-size:22px;padding:10px 0 2px}.fv .mention span{padding:2px 14px;border-radius:8px}.fv .mention .barre{text-decoration:line-through;color:#9aa3b5}.fv .mention .ret{background:#dff3e4;color:#1f7a3d;font-weight:700}.fv .mention .ret.in{background:#fde8e6;color:#c82026}
 .fv .sigh{font-family:Cambria,Georgia,serif;font-weight:700;font-size:14px;text-align:center;padding:6px}.fv .sig input{width:100%;border:0;padding:12px 8px;font-size:13px;text-align:center;background:transparent}
 .fv-etat{font-size:13px;margin-bottom:8px;padding:8px 12px;border-radius:10px;background:#f4f6fa}.fv-etat.tr{background:#dff3e4;color:#1f7a3d}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.st-t{position:relative;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;padding:16px;border-radius:18px;border:1px solid var(--bord);background:linear-gradient(160deg,#fff 0%,#f4f6fb 100%);box-shadow:0 4px 14px rgba(20,33,61,.06);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.st-t:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,33,61,.12)}.st-t .ic{width:46px;height:46px;border-radius:13px;background:#c82026;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;letter-spacing:.04em}
+.st-t b.nm{font-size:16px;color:var(--ink);line-height:1.2}.st-t .dt{font-size:12.5px;color:#6b7387}.st-t .mo{font-size:12.5px;color:#1f3864;font-weight:600;line-height:1.3}
+.st-t .res{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}.st-t .res.ok{background:#dff3e4;color:#1f7a3d}.st-t .res.ko{background:#fde8e6;color:#c82026}
+.st-t .nv{position:absolute;top:12px;right:12px;background:#f2b705;color:#14213d;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;letter-spacing:.03em}
+.secr-n{margin-left:auto;background:#f2b705;color:#14213d;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px}.secr-n.hidden{display:none}
 .sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sheet-grid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:14px;background:#f4f6fa;border:1px solid transparent;font-size:12.5px;font-weight:500;color:var(--ink);text-align:center;line-height:1.2}
 .sheet-grid button .i{width:24px;height:24px;color:var(--ink-2)}
@@ -1001,6 +1008,7 @@ nav.sticky{box-shadow:0 2px 8px rgba(20,33,61,.06)}
       <button onclick="showView('historique')" id="nav-historique" class="nav-btn owner-only" data-short="Historique"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4v4.5h4.5"/><path d="M12 7.5V12l3 2"/></svg><span>Historique</span></button>
       <button onclick="showView('ecran')" id="nav-ecran" class="nav-btn owner-only" data-short="Connexion"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="18" height="17" rx="2.5"/><circle cx="12" cy="9" r="2.6"/><path d="M7.5 17.5h9M9 14h6"/></svg><span>Écran de connexion</span></button>
       <button onclick="showView('secr')" id="nav-secr" class="nav-btn hidden" data-short="Suivi caserne"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V9l8-6 8 6v12"/><path d="M9 21v-6h6v6"/><path d="M9 11h.01M15 11h.01"/></svg><span>Suivi caserne</span></button>
+      <button onclick="showView('secretariat')" id="nav-secretariat" class="nav-btn hidden" data-short="Secrétariat"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5Z"/><path d="M12 11v5M9.5 13.5 12 16l2.5-2.5"/></svg><span>Secrétariat</span><b id="secr-n" class="secr-n hidden"></b></button>
       <button onclick="showView('tdb')" id="nav-tdb" class="nav-btn owner-only" data-short="Modifier le tableau de bord"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="7" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg><span>Modifier le tableau de bord</span></button>
       <button onclick="showView('menus')" id="nav-menus" class="nav-btn owner-only" data-short="Menus"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Menus</span></button>
       <button onclick="showView('onglets')" id="nav-onglets" class="nav-btn owner-only" data-short="Réglages"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span>Réglages</span></button>
@@ -1354,6 +1362,13 @@ nav.sticky{box-shadow:0 2px 8px rgba(20,33,61,.06)}
       <iframe id="inters-frame" title="Mes interventions" scrolling="no" style="display:block;width:100%;height:600px;border:0;background:transparent;overflow:hidden"></iframe>
     </section>
     <!-- ===== SUIVI CASERNE (secrétariat, lecture seule) ===== -->
+    <section id="view-secretariat" class="view hidden space-y-5">
+      <div class="card overflow-hidden">
+        <div class="card-head"><div><h2>Secrétariat</h2><p>Documents transmis par les formateurs : touchez une fiche pour télécharger son PDF.</p></div>
+          <div class="flex gap-2 flex-wrap items-center"><input id="st-q" class="sel" style="width:200px" placeholder="Rechercher un agent…" oninput="renderSecretariat()"><select id="st-f" class="sel" onchange="renderSecretariat()"><option value="">Toutes les fiches</option><option value="new">Nouvelles uniquement</option></select></div></div>
+        <div class="p-5"><div id="st-grid" class="st-grid"></div></div>
+      </div>
+    </section>
     <section id="view-secr" class="view hidden space-y-5">
       <div class="card overflow-hidden">
         <div class="card-head"><div><h2>Suivi caserne</h2><p>Vue d’ensemble en lecture seule : astreintes, présences, manœuvres, entretien et formation de tous les agents.</p></div><span class="sc-ro">👁 Lecture seule</span></div>
@@ -2151,7 +2166,7 @@ function applyRights(){
   document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !sog));
   document.querySelectorAll('.owner-only').forEach(el => el.classList.toggle('hidden', !adm));
   $('nav-synthese').classList.toggle('hidden', !sog);
-  $('nav-secr').classList.toggle('hidden', !voitSuiviCaserne());
+  $('nav-secr').classList.toggle('hidden', !voitSuiviCaserne()); $('nav-secretariat').classList.toggle('hidden', !voitSecretariat()); majSecrN();
   $('nav-inters').classList.toggle('hidden', !aCompteur());
   $('nav-dispo').classList.toggle('hidden', !a.equipeNum);
   applyNavPrefs();
@@ -2228,7 +2243,7 @@ function enterApp(){
   majModeBtn();
   $('login-screen').classList.add('hidden'); $('app-screen').classList.remove('hidden');
   updateHeader(); applyRights(); populateSelects(); setSync('');
-  showView(currentUser.secretaire && !currentUser.equipeNum && !currentUser.isAdmin && !currentUser.sog ? 'secr' : currentUser.isAdmin && !currentUser.equipeNum ? 'planning' : 'dashboard');
+  showView(currentUser.secretaire && !currentUser.equipeNum && !currentUser.isAdmin && !currentUser.sog ? 'secretariat' : currentUser.isAdmin && !currentUser.equipeNum ? 'planning' : 'dashboard');
   setTimeout(apresChargement, 700);
   clearInterval(pollTimer); pollTimer = setInterval(() => refreshState(false), 45000);
   demarrerPresence();
@@ -2244,7 +2259,7 @@ function showView(name){
   $('view-' + name).classList.remove('hidden');
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.id === 'nav-' + name));
   if (typeof syncNav === 'function') { syncNav(); closeMore(); }
-  ({dashboard:renderDashboard, formation:renderFormation, competences:renderCompetences, comptes:renderComptes, historique:renderHistorique, ecran:renderEcran, outils:renderOutils, liens:renderLiens, inters:renderInters, secr:renderSecr, tdb:renderTdb, perso:renderPerso, dispo:renderDispoAgent, planning:renderPlanningGlobal, equipes:renderSemaines, agents:renderAgents,
+  ({dashboard:renderDashboard, secretariat:renderSecretariat, formation:renderFormation, competences:renderCompetences, comptes:renderComptes, historique:renderHistorique, ecran:renderEcran, outils:renderOutils, liens:renderLiens, inters:renderInters, secr:renderSecr, tdb:renderTdb, perso:renderPerso, dispo:renderDispoAgent, planning:renderPlanningGlobal, equipes:renderSemaines, agents:renderAgents,
     entretien:renderEntretien, vehicules:renderVehicules, messages:renderMessages, onglets:() => { renderOnglets(); renderBackup(); }, synthese:() => { renderSynthese(); renderSyntheseEdit(); }, anomalies:renderAnomalies, menus:renderMenus}[name] || (String(name).startsWith('p_') ? () => renderPage(name) : ()=>{}))();
 }
 
@@ -3051,6 +3066,32 @@ async function invHistExcel(){
 // ==================== SUIVI CASERNE (secrétariat) ====================
 let scSem = null, scAn = null, scEq = 0;
 function estSecretaire(){ return !!(currentUser && currentUser.secretaire); }
+function voitSecretariat(){ return !!(currentUser && (currentUser.secretaire || currentUser.isAdmin)); }
+// ---- Onglet Secrétariat : documents transmis (fiches VSAV Moyen…) ----
+function secrDocs(){
+  return Object.entries((data.formation || {}).fiches || {}).filter(([k, v]) => v && v.tr && /^VSAVM:/.test(k)).map(([k, v]) => { const [, aid, an] = k.split(':');
+    return {k, v, aid: +aid, an: +an, t: v.tr.t, motif: 'Formation complémentaire conduite VSAV Moyen', type: 'VSAV M'}; }).sort((a, b) => b.t - a.t);
+}
+function secrVus(){ try { return JSON.parse(localStorage.getItem('secrVus_' + (currentUser && currentUser.id)) || '{}'); } catch (e) { return {}; } }
+function secrNouveau(d){ return (secrVus()[d.k] || 0) < d.t; }
+function majSecrN(){ const b = $('secr-n'); if (!b || !voitSecretariat()) return; const n = secrDocs().filter(secrNouveau).length; b.textContent = n; b.classList.toggle('hidden', !n); }
+function renderSecretariat(){
+  if (!voitSecretariat()) return;
+  const q = ($('st-q').value || '').trim().toLowerCase(), f = $('st-f').value, D = secrDocs().filter(d => (!q || (agentName(agentById(d.aid)) || '').toLowerCase().includes(q)) && (!f || secrNouveau(d)));
+  $('st-grid').innerHTML = D.map(d => { const a = agentById(d.aid), dt = new Date(d.t);
+    return `<button class="st-t" onclick="secrOuvrir('${d.k}')" title="Télécharger la fiche en PDF">${secrNouveau(d) ? '<span class="nv">NOUVEAU</span>' : ''}
+      <span class="ic">PDF</span>
+      <span><b class="nm">${esc(a ? a.nom + ' ' + a.prenom : 'Agent inconnu')}</b><br><span class="dt">Transmise le ${dt.toLocaleDateString('fr-FR')} à ${dt.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})}</span></span>
+      <span class="mo">${esc(d.motif)} ${d.an}</span>
+      <span class="res ${d.v.apte ? 'ok' : 'ko'}">${d.v.apte ? 'APTE' : 'INAPTE'} · ${d.v.c.filter(x => x === 'A').length}/${FV_ITEMS.length}</span></button>`; }).join('')
+    || `<p class="text-sm text-ink-500">${secrDocs().length ? 'Aucune fiche ne correspond.' : 'Aucune fiche transmise pour le moment. Les fiches apparaîtront ici dès qu’un formateur touchera « Transmettre au secrétariat ».'}</p>`;
+  majSecrN();
+}
+function secrOuvrir(k){
+  const d = secrDocs().find(x => x.k === k); if (!d) return;
+  const v = secrVus(); v[k] = d.t; try { localStorage.setItem('secrVus_' + currentUser.id, JSON.stringify(v)); } catch (e) {}
+  fvPdfDe(k); setTimeout(renderSecretariat, 300);
+}
 function voitSuiviCaserne(){ return !!(currentUser && (currentUser.secretaire || currentUser.isAdmin || currentUser.sog)); }
 function scOui(t){ return `<span class="sc-y">${t}</span>`; } function scNon(t){ return `<span class="sc-n">${t}</span>`; } function scVide(){ return '<span class="sc-z">–</span>'; }
 function renderSecr(){
@@ -3340,7 +3381,7 @@ function renderRaccourcis(){
     `<button class="shortcut" onclick="showView('${x.v}')">${uiIco(x.v)}<span>${esc(x.label)}</span></button>`).join('')}</div>`;
 }
 // ---------- Barre du bas (téléphone) et menu « Plus » ----------
-const TAB_SHORT = {inters:'Inters', secr:'Suivi', tdb:'Modif. accueil', anomalies:'Anomalies', outils:'Outils', liens:'Sites', menus:'Menus', dashboard:'Accueil', dispo:'Dispos', formation:'Formation', competences:'Compétences', planning:'Planning', equipes:'Équipes', agents:'Personnel', entretien:'Entretien', synthese:'Synthèse', vehicules:'Remise', messages:'Message', comptes:'Comptes', historique:'Historique', ecran:'Connexion', onglets:'Réglages', perso:'Affichage'};
+const TAB_SHORT = {inters:'Inters', secr:'Suivi', secretariat:'Secrétariat', tdb:'Modif. accueil', anomalies:'Anomalies', outils:'Outils', liens:'Sites', menus:'Menus', dashboard:'Accueil', dispo:'Dispos', formation:'Formation', competences:'Compétences', planning:'Planning', equipes:'Équipes', agents:'Personnel', entretien:'Entretien', synthese:'Synthèse', vehicules:'Remise', messages:'Message', comptes:'Comptes', historique:'Historique', ecran:'Connexion', onglets:'Réglages', perso:'Affichage'};
 function syncNav(){
   const vis = visibleTabs(), ids = vis.map(x => x.v);
   const sep = $('nav-sep'); if (sep) sep.classList.toggle('hidden', !!getUiPrefs().order || !vis.some(x => !['dashboard', 'dispo', 'formation', 'competences', 'perso'].includes(x.v)));
@@ -3549,7 +3590,7 @@ function fvSauver(transmettre){
   f[k] = rec;
   if (JSON.stringify(data.formation).length > 46000) { if (old) f[k] = old; else delete f[k]; return showToast('Espace de stockage des fiches plein : supprimez d’anciennes fiches (années passées)'); }
   saveData();
-  showToast(transmettre ? 'Fiche transmise au secrétariat (onglet Suivi caserne)' : 'Fiche enregistrée'); fvRendre();
+  showToast(transmettre ? 'Fiche transmise au secrétariat (onglet Secrétariat)' : 'Fiche enregistrée'); fvRendre(); majSecrN();
   if (transmettre) fvPdf();
 }
 async function fvPdf(rec, aid, an){
@@ -5965,7 +6006,7 @@ function drawAnomalies(){
 
 // ==================== MENUS (administrateur) ====================
 const MENU_BASE = {dashboard: 'agent', dispo: 'agent', formation: 'agent', competences: 'agent', anomalies: 'agent', outils: 'agent', liens: 'agent', planning: 'sog', equipes: 'sog', agents: 'sog',
-  entretien: 'sog', synthese: 'sog', vehicules: 'sog', messages: 'sog', comptes: 'admin', historique: 'admin', ecran: 'admin', menus: 'admin', onglets: 'admin', tdb: 'admin', secr: 'agent', inters: 'agent', perso: 'agent'};
+  entretien: 'sog', synthese: 'sog', vehicules: 'sog', messages: 'sog', comptes: 'admin', historique: 'admin', ecran: 'admin', menus: 'admin', onglets: 'admin', tdb: 'admin', secr: 'agent', secretariat: 'agent', inters: 'agent', perso: 'agent'};
 const MENU_LOCK = ['dashboard', 'perso', 'menus', 'onglets'], RANG = {agent: 0, formateur: 1, sog: 2, admin: 3}, PROFILS3 = ['agent', 'formateur', 'sog'];
 const PAGE_ICONS = ['doc', 'info', 'phone', 'link', 'star', 'flag', 'pin', 'shield', 'clock', 'formation', 'entretien', 'truck', 'building', 'messages'];
 const TAB_SHORT_ORIG = Object.assign({}, TAB_SHORT);
@@ -6001,8 +6042,8 @@ function applyMenus(){
   });
   const r = roleOf(currentUser);
   box.querySelectorAll('.nav-btn').forEach(b => { const v = b.id.slice(4), ok = menuVisible(v, r);
-    if (ok && v !== 'dispo' && !MENU_ADMIN.includes(v) && !(v === 'secr' && !voitSuiviCaserne()) && !(v === 'inters' && !aCompteur())) b.classList.remove('hidden');
-    if ((v === 'secr' && !voitSuiviCaserne()) || (v === 'inters' && !aCompteur())) b.classList.add('hidden');   // accès accordé par l'administrateur
+    if (ok && v !== 'dispo' && !MENU_ADMIN.includes(v) && !(v === 'secr' && !voitSuiviCaserne()) && !(v === 'secretariat' && !voitSecretariat()) && !(v === 'inters' && !aCompteur())) b.classList.remove('hidden');
+    if ((v === 'secr' && !voitSuiviCaserne()) || (v === 'secretariat' && !voitSecretariat()) || (v === 'inters' && !aCompteur())) b.classList.add('hidden');   // accès accordé par l'administrateur
     b.classList.toggle('menu-off', !ok); });
   const av = activeView && $('nav-' + activeView);
   if (av && av.classList.contains('menu-off')) activeView = 'dashboard';
@@ -6570,7 +6611,7 @@ function renderOnglets(){
 
 // ==================== SECTIONS DU MENU : OPÉRATIONNEL / GESTION / AMICALE ====================
 const NAV_SECTIONS = [['op', 'Opérationnel', 'nav-sep-op'], ['gest', 'Gestion', 'nav-sep'], ['am', 'Amicale', 'nav-sep-am']];
-const NAV_GEST = ['planning', 'equipes', 'agents', 'entretien', 'synthese', 'vehicules', 'messages', 'comptes', 'historique', 'ecran', 'secr', 'tdb', 'menus', 'onglets', 'perso'];
+const NAV_GEST = ['planning', 'equipes', 'agents', 'entretien', 'synthese', 'vehicules', 'messages', 'comptes', 'historique', 'ecran', 'secretariat', 'secr', 'tdb', 'menus', 'onglets', 'perso'];
 const NAV_AM = ['calendriers', 'amicale'];
 const AMICALE_SITE = 'https://www.amicalesapeurspompierscadillacbeguey.com/com/login?back_url=%2Fcom%2Fhomepage';
 UI_ICONS.calendriers = UI_ICONS.o_cal;
