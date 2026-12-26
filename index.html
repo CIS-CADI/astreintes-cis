@@ -229,6 +229,8 @@ button.naut-t:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,33,
 .sv td.nm{text-align:left;padding:5px 8px;font-weight:700;position:sticky;left:0;background:#fff;z-index:1;min-width:170px}.sv td.c{min-width:66px;padding:5px 4px;cursor:default}.sv td.c.gest{cursor:pointer}.sv td.c.gest:hover{outline:2px solid #2f5597;outline-offset:-2px}
 .sv tr.eq-deb>td{border-top:4px solid #1f3864}.sv tr.eq-deb>td.eqc{border-top:0;border-bottom:4px solid #1f3864}.sv tbody tr:last-child>td{border-bottom:4px solid #1f3864}
 .sv td.c.zero{color:#a3abbb}.sv td.c.d{color:#8a93a6}
+.sv.one{min-width:0;width:auto}.sv.one td.c{min-width:110px}
+.sv td.eqp{font-weight:900;font-size:12px;padding:4px 6px;background:#fff;white-space:nowrap}
 .sv td.c.ok{background:#c9ecd4;color:#146c34;font-weight:800}.sv td.c.run{background:#ffd9a8;color:#8a4b00;font-weight:700}.sv td.c.low{background:#fff4a3;color:#6b5a00;font-weight:700}.sv td.c.d{color:#4b5263;font-size:11.5px}.sv tr.moi td{background:#fffbe6}.sv td.c small{display:block;font-size:10px;opacity:.75}
 .cond-info{border-radius:10px;background:#f4f6fa;padding:10px 12px;font-size:13.5px}.cond-info table{width:100%;font-size:12.5px;margin-top:6px}.cond-info td{padding:2px 4px;border-top:1px solid #e3e7ee}
 .fv{border-collapse:collapse;width:100%;font-family:Arial,Helvetica,sans-serif;color:#111}.fv td,.fv th{border:1.5px solid #333;vertical-align:middle}
@@ -3489,7 +3491,7 @@ function barHtml(pct){ return `<div class="bar ${pct >= 100 ? 'ok' : pct >= 50 ?
 function stBadge(st){ return `<span class="st st-${st}">${STATUTS[st]}</span>`; }
 function shortDate(d){ return d ? frDate(d).replace(/\/(\d\d)(\d\d)$/, '/$2') : ''; }
 
-let formVue = 'suivi', svQ = '';
+let formVue = 'suivi', svQ = '', svTri = 'eq', svSens = 1, svEq = '', svComp = '';
 function renderFormation(){
   if (!currentUser) return;
   const years = formYears(); if (!years.includes(+todayISO().slice(0, 4) + 1) && new Date().getMonth() >= 10) years.unshift(+todayISO().slice(0, 4) + 1);
@@ -3545,12 +3547,21 @@ function suiviGroupes(seul){
 }
 function renderSuivi(gest){
   if (gest && SUIVI_DEF.some(d => !compByCode(d.code))) { SUIVI_DEF.forEach(d => suiviComp(d.code)); saveData(); }   // crée une fois les emplois du tableau (objectifs réglables dans « Détail par compétence »)
-  const an = formAnnee, cols = suiviCols(), q = svQ.trim().toLowerCase();
-  const grp = suiviGroupes(!gest).map(([e, L]) => [e, L.filter(a => !q || agentName(a).toLowerCase().includes(q))]).filter(([e, L]) => L.length);
+  const an = formAnnee, tousCols = suiviCols(), q = svQ.trim().toLowerCase();
+  const cols = svComp ? tousCols.filter(k => k.code === svComp) : tousCols;
+  let grp = suiviGroupes(!gest).filter(([e]) => !svEq || +e === +svEq).map(([e, L]) => [e, L.filter(a => !q || agentName(a).toLowerCase().includes(q))]).filter(([e, L]) => L.length);
+  // Tri : par équipe (groupes), par nom (liste unique A→Z) ou par heures d'une compétence (liste unique, plus d'heures en premier)
+  const plat = svTri !== 'eq';
+  if (plat) {
+    const L = grp.flatMap(([e, L]) => L.map(a => [e, a]));
+    if (svTri === 'nom') L.sort((x, y) => svSens * agentName(x[1]).localeCompare(agentName(y[1]), 'fr'));
+    else { const k = tousCols.find(c => c.code === svTri); if (k) L.sort((x, y) => svSens * (suiviCell(k, y[1].id, an).h - suiviCell(k, x[1].id, an).h) || agentName(x[1]).localeCompare(agentName(y[1]), 'fr')); }
+    grp = L.map(([e, a]) => [e, [a]]);
+  }
   const alt = i => i === 1 || i === 3 ? '#4a6f9c' : '#3a5f8a';
   let n = 0;
   const corps = grp.map(([e, L]) => L.map((a, i) => { n++;
-    return `<tr class="${a.id === currentUser.id ? 'moi' : ''}${i === 0 && n > 1 ? ' eq-deb' : ''}">${i === 0 ? `<td class="eqc" rowspan="${L.length}" style="color:${SUIVI_EQ[e][1]}">${SUIVI_EQ[e][0]}</td>` : ''}<td class="nm">${esc(agentName(a))}</td>${cols.map(k => { const v = suiviCell(k, a.id, an), cl = gest ? ' gest' : '', on = gest ? ` onclick="condOuvrir(${a.id},'${k.code}')" title="Saisir des heures ${esc(k.nom)}"` : '';
+    return `<tr class="${a.id === currentUser.id ? 'moi' : ''}${!plat && i === 0 && n > 1 ? ' eq-deb' : ''}">${plat ? `<td class="eqp" style="color:${SUIVI_EQ[e][1]}" title="${SUIVI_EQ[e][0]}">${e ? 'É' + e : '—'}</td>` : i === 0 ? `<td class="eqc" rowspan="${L.length}" style="color:${SUIVI_EQ[e][1]}">${SUIVI_EQ[e][0]}</td>` : ''}<td class="nm">${esc(agentName(a))}</td>${cols.map(k => { const v = suiviCell(k, a.id, an), cl = gest ? ' gest' : '', on = gest ? ` onclick="condOuvrir(${a.id},'${k.code}')" title="Saisir des heures ${esc(k.nom)}"` : '';
       return `<td class="c d${cl} ${v.st}"${on}>${v.d ? shortDate(v.d) : v.ss.length ? 'sans date' : '-'}${v.ss.length > 1 ? `<small>${v.ss.length} séances</small>` : ''}</td><td class="c${cl} ${v.st}${v.h ? '' : ' zero'}"${on}>${fmtH(v.h).replace(',0', '')}${k.obj && v.h ? `<small>/ ${fmtH(k.obj).replace(',0', '')} h</small>` : ''}</td>`; }).join('')}</tr>`; }).join('')).join('');
   const ent = `<thead><tr class="t1"><th colspan="${2 + cols.length * 2}">TABLEAU DE SUIVI MULTI-FORMATIONS ${an}</th></tr>
     <tr class="t2"><th colspan="2" style="text-align:left">LÉGENDE FORMATIONS :</th><th colspan="${cols.length * 2}">${esc(suiviLegende(cols))}</th></tr>
@@ -3559,9 +3570,16 @@ function renderSuivi(gest){
   const tot = cols.map(k => { let h = 0, ok = 0; grp.forEach(([e, L]) => L.forEach(a => { const v = suiviCell(k, a.id, an); h += v.h; if (v.st === 'ok') ok++; })); return {h, ok}; });
   const pied = gest ? `<tfoot><tr><td colspan="2" class="nm" style="background:#eef2f9">TOTAL (${n} agents)</td>${tot.map((t, i) => `<td class="c" style="background:#eef2f9;font-size:11px">${cols[i].obj ? t.ok + ' validé' + (t.ok > 1 ? 's' : '') : ''}</td><td class="c" style="background:#eef2f9;font-weight:800">${t.h ? fmtH(t.h).replace(',0', '') : '0'}</td>`).join('')}</tr></tfoot>` : '';
   return `<div class="card overflow-hidden"><div class="card-head"><div><h3>${gest ? 'Suivi multi-formations ' + an : 'Mon suivi de formations ' + an}</h3><p>${gest ? 'Touchez une case pour saisir des heures à cet agent pour cet emploi. <span style="background:#c9ecd4;padding:1px 6px;border-radius:5px">Vert : validé</span> <span style="background:#ffd9a8;padding:1px 6px;border-radius:5px">Orange : en cours</span> <span style="background:#fff4a3;padding:1px 6px;border-radius:5px">Jaune : ≤ 20 %</span> <span style="border:1px solid #d5dae3;padding:0 6px;border-radius:5px">Blanc : pas commencé</span>' : 'Vos heures de formation par emploi. Seuls les formateurs saisissent les heures.'}</p></div>
-    <div class="flex gap-2 flex-wrap items-center">${gest ? `<input class="sel" style="width:170px" placeholder="Rechercher un agent…" value="${esc(svQ)}" oninput="svQ=this.value;clearTimeout(window._svT);window._svT=setTimeout(()=>{renderFormation();const i=document.querySelector('#form-suivi input.sel');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)">
+    <div class="flex gap-2 flex-wrap items-center">${gest ? `<select class="sel" title="Trier" onchange="const v=this.value;if(svTri===v&&v!=='eq')svSens=-svSens;else{svTri=v;svSens=1;}renderFormation()">
+        <option value="eq" ${svTri === 'eq' ? 'selected' : ''}>Tri : par équipe</option><option value="nom" ${svTri === 'nom' ? 'selected' : ''}>Tri : par agent (A → Z)</option>
+        ${tousCols.map(k => `<option value="${k.code}" ${svTri === k.code ? 'selected' : ''}>Tri : heures ${esc(k.nom)}</option>`).join('')}</select>
+      ${svTri !== 'eq' ? `<button class="btn btn-light" style="padding:6px 10px" title="Inverser l’ordre" onclick="svSens=-svSens;renderFormation()">${svSens > 0 ? (svTri === 'nom' ? 'A→Z' : '↓ +') : (svTri === 'nom' ? 'Z→A' : '↑ −')}</button>` : ''}
+      <select class="sel" title="Équipe" onchange="svEq=this.value;renderFormation()"><option value="">Toutes les équipes</option>${[1, 2, 3, 4].map(e => `<option value="${e}" ${+svEq === e ? 'selected' : ''}>Équipe ${e}</option>`).join('')}</select>
+      <select class="sel" title="Compétence" onchange="svComp=this.value;renderFormation()"><option value="">Toutes les compétences</option>${tousCols.map(k => `<option value="${k.code}" ${svComp === k.code ? 'selected' : ''}>${esc(k.nom)}</option>`).join('')}</select>
+      ${svTri !== 'eq' || svEq || svComp ? `<button class="text-xs text-primary-600 hover:underline" onclick="svTri='eq';svSens=1;svEq='';svComp='';renderFormation()">✕ Réinitialiser</button>` : ''}
+      <input class="sel" style="width:170px" placeholder="Rechercher un agent…" value="${esc(svQ)}" oninput="svQ=this.value;clearTimeout(window._svT);window._svT=setTimeout(()=>{renderFormation();const i=document.querySelector('#form-suivi input.sel');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)">
       <button class="btn btn-light" onclick="spdfOuvrir()">📄 Export PDF</button><button class="btn btn-red" onclick="condOuvrir()">+ Saisir des heures</button>` : `<button class="btn btn-light" onclick="suiviPdf('moi')">📄 Ma fiche PDF</button>`}</div></div>
-    <div class="sv-wrap"><table class="sv">${ent}<tbody>${corps || `<tr><td colspan="${2 + cols.length * 2}" class="p-4 text-ink-500">Aucun agent.</td></tr>`}</tbody>${pied}</table></div></div>`;
+    <div class="sv-wrap"><table class="sv${cols.length < 3 ? ' one' : ''}">${ent}<tbody>${corps || `<tr><td colspan="${2 + cols.length * 2}" class="p-4 text-ink-500">Aucun agent.</td></tr>`}</tbody>${pied}</table></div></div>`;
 }
 // ---- saisie
 function condOuvrir(aid, code){
