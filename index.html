@@ -249,6 +249,23 @@ button.naut-t:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,33,
 .st-t .res{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}.st-t .res.ok{background:#dff3e4;color:#1f7a3d}.st-t .res.ko{background:#fde8e6;color:#c82026}
 .st-t .nv{position:absolute;top:12px;right:12px;background:#f2b705;color:#14213d;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;letter-spacing:.03em}
 .secr-n{margin-left:auto;background:#f2b705;color:#14213d;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px}.secr-n.hidden{display:none}
+.ct-wrap{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:22px;padding:22px 20px 26px;align-items:start}@media (max-width:760px){.ct-wrap{grid-template-columns:1fr}}
+.ct-main{display:flex;flex-direction:column;align-items:stretch}.ct-lv{display:flex;justify-content:center}.ct-lv.two{display:grid;grid-template-columns:1fr 1fr}.ct-lv.two>div{display:flex;justify-content:center}
+.ct-v{width:4px;height:34px;margin:0 auto;border-radius:4px;background:var(--lc,#d5dae3)}
+.ct-split{position:relative;height:40px}.ct-split i{position:absolute;background:var(--lc,#d5dae3);border-radius:4px}
+.ct-split .h{top:18px;height:4px;left:25%;right:25%}.ct-split .c{left:calc(50% - 2px);width:4px;top:0;height:22px}.ct-split .l{left:calc(25% - 2px);width:4px;top:18px;bottom:0}.ct-split .r{left:calc(75% - 2px);width:4px;top:18px;bottom:0}
+.ct-n{position:relative;width:min(230px,100%);border-radius:18px;border:2px solid #d5dae3;background:#fff;padding:14px 14px 12px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 18px rgba(20,33,61,.07)}
+.ct-n .bd{flex:0 0 52px;height:52px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.02;font-size:14px!important;font-family:Oswald,sans-serif;font-weight:600;font-size:15px;background:#eef1f6;color:#6b7387;border:3px solid #d5dae3}
+.ct-n b{display:block;font-size:15px;color:var(--ink);line-height:1.2}.ct-n small{display:block;font-size:12px;color:#6b7387;margin-top:2px}.ct-n .bar{height:5px;border-radius:5px;background:#e6e9ef;margin-top:6px;overflow:hidden}.ct-n .bar i{display:block;height:100%;background:#f29d05}
+.ct-n.ok{border-color:#2f9e5b;background:linear-gradient(160deg,#fff,#effaf3)}.ct-n.ok .bd{background:#2f9e5b;color:#fff;border-color:#bfe6cd}.ct-n.ok .bar i{background:#2f9e5b}
+.ct-n.run{border-color:#f29d05}.ct-n.run .bd{background:#fff4dc;color:#9a5b00;border-color:#f6c35c}
+.ct-n.open{border-color:#2f5597;border-style:dashed}.ct-n.open .bd{background:#e8eefb;color:#2f5597;border-color:#b6c7ea}
+.ct-n.lock{opacity:.62;background:#f6f7f9}.ct-n.lock .bd::after{content:"🔒";position:absolute;font-size:13px;margin:34px 0 0 34px}
+.ct-n .tag{position:absolute;top:-11px;left:14px;font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:2px 8px;border-radius:999px;background:#14213d;color:#fff}
+.ct-side{border:2px dashed #c9d3e3;border-radius:20px;padding:22px 14px 16px;position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;background:#fafbfd}
+.ct-side>p{position:absolute;top:-11px;left:16px;background:#fff;padding:0 8px;font-size:11.5px;font-weight:800;color:#2f5597;letter-spacing:.05em;text-transform:uppercase}
+.ct-sub{display:flex;gap:8px;width:100%}.ct-sub span{flex:1;text-align:center;font-size:12px;border-radius:10px;padding:6px 4px;background:#eef1f6;color:#4b5263;font-weight:600}.ct-sub span.on{background:#e3f4e9;color:#1f7a3d}
+.ct-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#6b7387;padding:0 20px 16px}.ct-leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:2px solid}
 .sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sheet-grid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:14px;background:#f4f6fa;border:1px solid transparent;font-size:12.5px;font-weight:500;color:var(--ink);text-align:center;line-height:1.2}
 .sheet-grid button .i{width:24px;height:24px;color:var(--ink-2)}
@@ -1095,6 +1112,7 @@ nav.sticky{box-shadow:0 2px 8px rgba(20,33,61,.06)}
         </div>
         <div id="cp-resume" class="p-5"></div>
       </div>
+      <div id="cp-ctree"></div>
       <div id="cp-arbre" class="space-y-5"></div>
       <div id="cp-import" class="hidden"></div>
     </section>
@@ -7030,6 +7048,45 @@ const _renderCompetences42 = renderCompetences;
 renderCompetences = function(){ _renderCompetences42();
   if (!isFormateur() && data.arbre && data.arbre.branches.length && !$('cp-arbre').innerHTML.trim()) $('cp-arbre').innerHTML = '<div class="card p-6 text-sm text-ink-500">Vous ne détenez encore aucune compétence.</div>'; };
 
+// ==================== ARBRE DE LA FORMATION CONDUITE (COD 0 → COD 1 → COD 2 / COD 6 ; COD 4 à part) ====================
+const CT_ARBRE = {COD0: null, COD1: 'COD0', COD2: 'COD1', COD6: 'COD1', COD4: null};
+function ctHeures(code, aid){ const L = Object.values(data.seances || {}).filter(x => x && x.agentId === aid && (x.comp === code || (code === 'COD4' && (x.comp === 'COD4E' || x.comp === 'COD4H')))); return L.reduce((t, x) => t + (+x.heures || 0), 0); }
+function ctEtat(code, aid){
+  const a = agentById(aid); if (!a) return {e: 'lock'};
+  const c = compByCode(code), obj = c ? +c.objectif || 0 : 0, h = ctHeures(code, aid);
+  const desc = Object.keys(CT_ARBRE).filter(k => { let p = CT_ARBRE[k]; while (p) { if (p === code) return true; p = CT_ARBRE[p]; } return false; });
+  const acquis = _agentCods43(a).includes(code) || (obj && h >= obj) || desc.some(k => _agentCods43(a).includes(k));
+  if (acquis) return {e: 'ok', h, obj};
+  const par = CT_ARBRE[code], parOk = !par || ctEtat(par, aid).e === 'ok';
+  if (!parOk) return {e: 'lock', h, obj, par};
+  return {e: h > 0 ? 'run' : 'open', h, obj};
+}
+function ctNoeud(code, aid, tag){
+  const st = ctEtat(code, aid), c = compByCode(code), nom = code.replace(/^COD(\d)$/, 'COD $1');
+  const lbl = st.e === 'ok' ? '✓ Acquis' : st.e === 'run' ? 'En cours' : st.e === 'open' ? 'Débloqué : à commencer' : 'Verrouillé · après ' + String(st.par).replace(/^COD(\d)$/, 'COD $1');
+  const h = st.h ? fmtH(st.h).replace(',0', '') + ' h' + (st.obj ? ' / ' + fmtH(st.obj).replace(',0', '') + ' h' : '') : (st.obj ? '0 / ' + fmtH(st.obj).replace(',0', '') + ' h' : '');
+  const pct = st.obj ? Math.min(100, Math.round((st.h || 0) / st.obj * 100)) : 0;
+  return `<div class="ct-n ${st.e}" title="${esc((c && c.nom) || nom)} — ${esc(lbl)}">${tag ? `<span class="tag">${tag}</span>` : ''}<span class="bd">${code === 'COD0' ? 'COD<br>0' : nom.replace(' ', '<br>')}</span><span style="flex:1;min-width:0"><b>${esc(nom)}</b><small>${esc(lbl)}${h ? ' · ' + h : ''}</small>${st.obj && st.e !== 'ok' && st.e !== 'lock' ? `<span class="bar"><i style="width:${pct}%"></i></span>` : ''}</span></div>`;
+}
+function renderCtArbre(){
+  const el = $('cp-ctree'); if (!el) return;
+  const aid = cpAgent || (currentUser && currentUser.id), a = agentById(aid); if (!a) { el.innerHTML = ''; return; }
+  const lc = code => ctEtat(code, aid).e === 'ok' ? '#2f9e5b' : '#d5dae3';
+  const s4 = ['COD4E', 'COD4H'].map(k => { const h = ctHeures(k, aid) + (k === 'COD4E' ? Object.values(data.seances || {}).filter(x => x && x.agentId === aid && x.comp === 'COD4' && cod4Saison(x) === 'COD4E').reduce((t, x) => t + (+x.heures || 0), 0) : Object.values(data.seances || {}).filter(x => x && x.agentId === aid && x.comp === 'COD4' && cod4Saison(x) === 'COD4H').reduce((t, x) => t + (+x.heures || 0), 0));
+    return `<span class="${h ? 'on' : ''}">${k === 'COD4E' ? '☀️ Été' : '❄️ Hiver'}<br>${fmtH(h).replace(',0', '')} h</span>`; }).join('');
+  el.innerHTML = `<div class="card overflow-hidden"><div class="card-head"><div><h3>Arbre de la formation conduite</h3><p>${esc(agentName(a))} · le socle COD 0 ouvre le COD 1, qui ouvre ensuite le COD 2 et le COD 6. Le COD 4 est une branche à part.</p></div></div>
+    <div class="ct-wrap"><div class="ct-main">
+      <div class="ct-lv">${ctNoeud('COD0', aid, 'SOCLE')}</div>
+      <div class="ct-v" style="--lc:${lc('COD0')}"></div>
+      <div class="ct-lv">${ctNoeud('COD1', aid)}</div>
+      <div class="ct-split" style="--lc:${lc('COD1')}"><i class="c"></i><i class="h"></i><i class="l"></i><i class="r"></i></div>
+      <div class="ct-lv two"><div>${ctNoeud('COD2', aid)}</div><div>${ctNoeud('COD6', aid)}</div></div>
+    </div>
+    <div class="ct-side"><p>Branche à part</p>${ctNoeud('COD4', aid, 'NAUTIQUE')}<div class="ct-sub">${s4}</div></div></div>
+    <div class="ct-leg"><span><i style="border-color:#2f9e5b;background:#2f9e5b"></i>Acquis</span><span><i style="border-color:#f29d05;background:#fff4dc"></i>En cours</span><span><i style="border-color:#2f5597;background:#e8eefb"></i>Débloqué</span><span><i style="border-color:#d5dae3;background:#f6f7f9"></i>Verrouillé</span><span>Acquis = coché dans Personnel ou objectif d’heures atteint</span></div></div>`;
+}
+const _renderCompetences70 = renderCompetences;
+renderCompetences = function(){ _renderCompetences70(); try { renderCtArbre(); } catch (e) { console.warn(e); } };
 // ==================== FUSION COD / COMPÉTENCES ====================
 function cpCode(it){ if (!it) return null; const c = String(it.lien || it.nom || '').trim().toUpperCase(); return codList().find(x => String(x).toUpperCase() === c) || null; }
 function cpCodItem(code){ return agCompTous().find(it => cpCode(it) === code) || null; }
