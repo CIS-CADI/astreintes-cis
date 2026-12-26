@@ -229,7 +229,7 @@ button.naut-t:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,33,
 .sv td.nm{text-align:left;padding:5px 8px;font-weight:700;position:sticky;left:0;background:#fff;z-index:1;min-width:170px}.sv td.c{min-width:66px;padding:5px 4px;cursor:default}.sv td.c.gest{cursor:pointer}.sv td.c.gest:hover{outline:2px solid #2f5597;outline-offset:-2px}
 .sv tr.eq-deb>td{border-top:4px solid #1f3864}.sv tr.eq-deb>td.eqc{border-top:0;border-bottom:4px solid #1f3864}.sv tbody tr:last-child>td{border-bottom:4px solid #1f3864}
 .sv td.c.zero{color:#a3abbb}.sv td.c.d{color:#8a93a6}
-.sv td.c.ok{background:#dff3e4;color:#1f7a3d;font-weight:700}.sv td.c.run{background:#fff1dc;color:#9a5b00;font-weight:600}.sv td.c.d{color:#4b5263;font-size:11.5px}.sv tr.moi td{background:#fffbe6}.sv td.c small{display:block;font-size:10px;opacity:.75}
+.sv td.c.ok{background:#c9ecd4;color:#146c34;font-weight:800}.sv td.c.run{background:#ffd9a8;color:#8a4b00;font-weight:700}.sv td.c.low{background:#fff4a3;color:#6b5a00;font-weight:700}.sv td.c.d{color:#4b5263;font-size:11.5px}.sv tr.moi td{background:#fffbe6}.sv td.c small{display:block;font-size:10px;opacity:.75}
 .cond-info{border-radius:10px;background:#f4f6fa;padding:10px 12px;font-size:13.5px}.cond-info table{width:100%;font-size:12.5px;margin-top:6px}.cond-info td{padding:2px 4px;border-top:1px solid #e3e7ee}
 .fv{border-collapse:collapse;width:100%;font-family:Arial,Helvetica,sans-serif;color:#111}.fv td,.fv th{border:1.5px solid #333;vertical-align:middle}
 .fv .gris{background:#d9d9d9}.fv .tit{font-family:Cambria,Georgia,serif;font-weight:700;font-size:21px;line-height:1.2;text-align:center;padding:8px}.fv .tit small{font-size:9px;font-weight:400}
@@ -3536,7 +3536,7 @@ function cod4Saison(x){ const m = x.date ? +x.date.slice(5, 7) : 6; return m >= 
 function suiviSeances(code, an){ const L = seancesOf(code, an); return code === 'COD4E' || code === 'COD4H' ? L.concat(seancesOf('COD4', an).filter(x => cod4Saison(x) === code)) : L; }
 function suiviCell(k, aid, an){
   const ss = suiviSeances(k.code, an).filter(x => x.agentId === aid), h = ss.reduce((t, x) => t + (+x.heures || 0), 0), dd = ss.map(x => x.date).filter(Boolean).sort();
-  return {ss, h, d: dd.length ? dd[dd.length - 1] : '', st: k.obj && h >= k.obj ? 'ok' : h > 0 ? 'run' : ''};
+  return {ss, h, d: dd.length ? dd[dd.length - 1] : '', st: k.obj && h >= k.obj ? 'ok' : !(h > 0) ? '' : k.obj && h / k.obj <= 0.2 ? 'low' : 'run'};   // vert validé · orange en cours · jaune ≤ 20 % · blanc rien
 }
 function suiviGroupes(seul){
   const L = (seul ? [currentUser] : activeAgents()).filter(a => a && a.id !== 99);
@@ -3558,7 +3558,7 @@ function renderSuivi(gest){
     <tr class="t4"><th>N°</th><th>Nom de l’agent</th>${cols.map(() => '<th>Date</th><th>Durée (h)</th>').join('')}</tr></thead>`;
   const tot = cols.map(k => { let h = 0, ok = 0; grp.forEach(([e, L]) => L.forEach(a => { const v = suiviCell(k, a.id, an); h += v.h; if (v.st === 'ok') ok++; })); return {h, ok}; });
   const pied = gest ? `<tfoot><tr><td colspan="2" class="nm" style="background:#eef2f9">TOTAL (${n} agents)</td>${tot.map((t, i) => `<td class="c" style="background:#eef2f9;font-size:11px">${cols[i].obj ? t.ok + ' validé' + (t.ok > 1 ? 's' : '') : ''}</td><td class="c" style="background:#eef2f9;font-weight:800">${t.h ? fmtH(t.h).replace(',0', '') : '0'}</td>`).join('')}</tr></tfoot>` : '';
-  return `<div class="card overflow-hidden"><div class="card-head"><div><h3>${gest ? 'Suivi multi-formations ' + an : 'Mon suivi de formations ' + an}</h3><p>${gest ? 'Touchez une case pour saisir des heures à cet agent pour cet emploi. Vert : objectif atteint · orange : en cours.' : 'Vos heures de formation par emploi. Seuls les formateurs saisissent les heures.'}</p></div>
+  return `<div class="card overflow-hidden"><div class="card-head"><div><h3>${gest ? 'Suivi multi-formations ' + an : 'Mon suivi de formations ' + an}</h3><p>${gest ? 'Touchez une case pour saisir des heures à cet agent pour cet emploi. <span style="background:#c9ecd4;padding:1px 6px;border-radius:5px">Vert : validé</span> <span style="background:#ffd9a8;padding:1px 6px;border-radius:5px">Orange : en cours</span> <span style="background:#fff4a3;padding:1px 6px;border-radius:5px">Jaune : ≤ 20 %</span> <span style="border:1px solid #d5dae3;padding:0 6px;border-radius:5px">Blanc : pas commencé</span>' : 'Vos heures de formation par emploi. Seuls les formateurs saisissent les heures.'}</p></div>
     <div class="flex gap-2 flex-wrap items-center">${gest ? `<input class="sel" style="width:170px" placeholder="Rechercher un agent…" value="${esc(svQ)}" oninput="svQ=this.value;clearTimeout(window._svT);window._svT=setTimeout(()=>{renderFormation();const i=document.querySelector('#form-suivi input.sel');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)">
       <button class="btn btn-light" onclick="spdfOuvrir()">📄 Export PDF</button><button class="btn btn-red" onclick="condOuvrir()">+ Saisir des heures</button>` : `<button class="btn btn-light" onclick="suiviPdf('moi')">📄 Ma fiche PDF</button>`}</div></div>
     <div class="sv-wrap"><table class="sv">${ent}<tbody>${corps || `<tr><td colspan="${2 + cols.length * 2}" class="p-4 text-ink-500">Aucun agent.</td></tr>`}</tbody>${pied}</table></div></div>`;
@@ -3743,7 +3743,7 @@ async function suiviPdf(mode){
   const piedP = () => { const n = pdf.getNumberOfPages(); for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(107, 115, 135);
     pdf.text(T(`CIS Cadillac-Béguey · suivi multi-formations ${an} · édité le ${new Date().toLocaleString('fr-FR')} par ${agentName(currentUser)}`), M, H - 4); pdf.text(`Page ${i} / ${n}`, W - M, H - 4, {align: 'right'}); } };
   const val = (v, k, d) => d ? (v.d ? shortDate(v.d) : v.ss.length ? 'sans date' : '-') : fmtH(v.h).replace(',0', '');
-  const sty = v => v.st === 'ok' ? {fill: C.ok, col: C.okT, b: 1} : v.st === 'run' ? {fill: C.run, col: C.runT, b: 1} : {fill: [255, 255, 255]};
+  const sty = v => v.st === 'ok' ? {fill: [201, 236, 212], col: [20, 108, 52], b: 1} : v.st === 'run' ? {fill: [255, 217, 168], col: [138, 75, 0], b: 1} : v.st === 'low' ? {fill: [255, 244, 163], col: [107, 90, 0], b: 1} : {fill: [255, 255, 255]};
   if (mode === 'tableau') {
     const grp = suiviGroupes(false), rh = 5.2; let y = entete(M), num = 0;
     grp.forEach(([e, L]) => {
