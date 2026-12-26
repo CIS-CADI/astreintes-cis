@@ -3514,7 +3514,7 @@ function renderFormation(){
 }
 // ==================== TABLEAU DE SUIVI MULTI-FORMATIONS ====================
 const SUIVI_DEF = [
-  {code: 'COD0', nom: 'COD 0', obj: 4, leg: 'COD 0  2H Foad + 2H', types: ['FOAD', 'Conduite', 'Non précisé']},
+  {code: 'COD0', nom: 'COD 0', obj: 2, leg: 'COD 0 2h', types: ['FOAD', 'Conduite', 'Non précisé']},
   {code: 'VSAVM', nom: 'VSAV M', obj: 3, leg: 'VSAV M 3h'},
   {code: 'COD2', nom: 'COD CCF', obj: 8, leg: 'CCF 8h'},
   {code: 'VLHR', nom: 'COD VLHR', obj: 0},
@@ -7116,7 +7116,8 @@ function ctNoeud(code, aid, tag){
   const lbl = st.e === 'ok' ? '✓ Acquis' : st.e === 'run' ? 'En cours' : st.e === 'open' ? 'Débloqué : à commencer' : st.e === 'att' ? 'Validé, en attente du ' + ctNom(st.par) : 'Verrouillé · après ' + ctNom(st.par);
   const h = st.h ? fmtH(st.h).replace(',0', '') + ' h' + (st.obj ? ' / ' + fmtH(st.obj).replace(',0', '') + ' h' : '') : (st.obj ? '0 / ' + fmtH(st.obj).replace(',0', '') + ' h' : '');
   const pct = st.obj ? Math.min(100, Math.round((st.h || 0) / st.obj * 100)) : 0;
-  return `<div class="ct-n ${st.e}" title="${esc((c && c.nom) || nom)} — ${esc(lbl)}">${tag ? `<span class="tag">${tag}</span>` : ''}<span class="bd">${nom.replace(' ', '<br>')}</span><span style="flex:1;min-width:0"><b>${esc(nom)}${CT_ALIAS[code] ? ` <em style="font-style:normal;font-weight:600;font-size:12px;color:#2f5597">· ${CT_ALIAS[code]}</em>` : ''}</b><small>${esc(lbl)}${h ? ' · ' + h : ''}</small>${st.obj && st.e !== 'ok' && st.e !== 'lock' ? `<span class="bar"><i style="width:${pct}%"></i></span>` : ''}</span></div>`;
+  const sais = isFormateur() && typeof condOuvrir === 'function' ? ` onclick="condOuvrir(${aid}, '${code === 'COD4' ? 'COD4E' : code}')" style="cursor:pointer"` : '';
+  return `<div class="ct-n ${st.e}"${sais} title="${esc((c && c.nom) || nom)} — ${esc(lbl)}${sais ? ' · toucher pour saisir des heures' : ''}">${tag ? `<span class="tag">${tag}</span>` : ''}<span class="bd">${nom.replace(' ', '<br>')}</span><span style="flex:1;min-width:0"><b>${esc(nom)}${CT_ALIAS[code] ? ` <em style="font-style:normal;font-weight:600;font-size:12px;color:#2f5597">· ${CT_ALIAS[code]}</em>` : ''}</b><small>${esc(lbl)}${h ? ' · ' + h : ''}</small>${st.obj && st.e !== 'ok' && st.e !== 'lock' ? `<span class="bar"><i style="width:${pct}%"></i></span>` : ''}</span></div>`;
 }
 function renderCtArbre(){
   const el = $('cp-ctree'); if (!el) return;
@@ -7124,7 +7125,7 @@ function renderCtArbre(){
   const lc = code => ctEtat(code, aid).e === 'ok' ? '#2f9e5b' : '#d5dae3';
   const s4 = ['COD4E', 'COD4H'].map(k => { const h = ctHeures(k, aid) + (k === 'COD4E' ? Object.values(data.seances || {}).filter(x => x && x.agentId === aid && x.comp === 'COD4' && cod4Saison(x) === 'COD4E').reduce((t, x) => t + (+x.heures || 0), 0) : Object.values(data.seances || {}).filter(x => x && x.agentId === aid && x.comp === 'COD4' && cod4Saison(x) === 'COD4H').reduce((t, x) => t + (+x.heures || 0), 0));
     return `<span class="${h ? 'on' : ''}">${k === 'COD4E' ? '☀️ Été' : '❄️ Hiver'}<br>${fmtH(h).replace(',0', '')} h</span>`; }).join('');
-  el.innerHTML = `<div class="card overflow-hidden"><div class="card-head"><div><h3>Arbre de la formation conduite</h3><p>${esc(agentName(a))} · le socle COD 0 ouvre le COD 1 et le VSAV M ; le COD 1 ouvre ensuite le COD 2 et le CODECH. Le COD 4 est une branche à part.</p></div></div>
+  el.innerHTML = `<div class="card overflow-hidden"><div class="card-head"><div><h3>Arbre de la formation conduite</h3><p>${esc(agentName(a))} · le socle COD 0 ouvre le COD 1 et le VSAV M ; le COD 1 ouvre ensuite le COD 2 et le CODECH. Le COD 4 est une branche à part. Les heures viennent du tableau de formation (toutes années)${isFormateur() ? ' : touchez une case pour en saisir' : ''}.</p></div></div>
     <div class="ct-wrap"><div class="ct-main">
       <div class="ct-lv">${ctNoeud('COD0', aid, 'SOCLE')}</div>
       <div class="ct-split" style="--lc:${lc('COD0')}"><i class="c"></i><i class="h"></i><i class="l"></i><i class="r"></i></div>
