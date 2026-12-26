@@ -1382,7 +1382,7 @@ nav.sticky{box-shadow:0 2px 8px rgba(20,33,61,.06)}
     <!-- ===== SUIVI CASERNE (secrétariat, lecture seule) ===== -->
     <section id="view-secretariat" class="view hidden space-y-5">
       <div class="card overflow-hidden">
-        <div class="card-head"><div><h2>Secrétariat</h2><p>Documents transmis par les formateurs : touchez une fiche pour télécharger son PDF.</p></div>
+        <div class="card-head"><div><h2>Secrétariat</h2><p>Documents transmis : fiches de formation (PDF) et relevés ARI (ODS). Touchez un carré pour le télécharger.</p></div>
           <div class="flex gap-2 flex-wrap items-center"><input id="st-q" class="sel" style="width:200px" placeholder="Rechercher un agent…" oninput="renderSecretariat()"><select id="st-f" class="sel" onchange="renderSecretariat()"><option value="">Toutes les fiches</option><option value="new">Nouvelles uniquement</option></select></div></div>
         <div class="p-5"><div id="st-grid" class="st-grid"></div></div>
       </div>
@@ -3089,8 +3089,11 @@ function estSecretaire(){ return !!(currentUser && currentUser.secretaire); }
 function voitSecretariat(){ return !!(currentUser && (currentUser.secretaire || currentUser.isAdmin)); }
 // ---- Onglet Secrétariat : documents transmis (fiches VSAV Moyen…) ----
 function secrDocs(){
-  return Object.entries((data.formation || {}).fiches || {}).filter(([k, v]) => v && v.tr && /^VSAVM:/.test(k)).map(([k, v]) => { const [, aid, an] = k.split(':');
-    return {k, v, aid: +aid, an: +an, t: v.tr.t, motif: 'Formation complémentaire conduite VSAV Moyen', type: 'VSAV M'}; }).sort((a, b) => b.t - a.t);
+  const F = Object.entries((data.formation || {}).fiches || {}).filter(([k, v]) => v && v.tr && /^VSAVM:/.test(k)).map(([k, v]) => { const [, aid, an] = k.split(':');
+    return {k, v, aid: +aid, an: +an, t: v.tr.t, motif: 'Formation complémentaire conduite VSAV Moyen ' + an, type: 'fiche', fmt: 'PDF'}; });
+  const A = Object.values(data.ari || {}).filter(r => r && r.id).map(r => ({k: 'ari:' + r.id, v: r, aid: +r.par, t: +r.t || 0, type: 'ari', fmt: 'ODS',
+    motif: 'Relevé mensuel ARI' + (r.date ? ' du ' + frDate(r.date) : '') + (r.eq ? ' · équipe ' + r.eq : '')}));
+  return F.concat(A).sort((a, b) => b.t - a.t);
 }
 function secrVus(){ try { return JSON.parse(localStorage.getItem('secrVus_' + (currentUser && currentUser.id)) || '{}'); } catch (e) { return {}; } }
 function secrNouveau(d){ return (secrVus()[d.k] || 0) < d.t; }
@@ -3099,18 +3102,18 @@ function renderSecretariat(){
   if (!voitSecretariat()) return;
   const q = ($('st-q').value || '').trim().toLowerCase(), f = $('st-f').value, D = secrDocs().filter(d => (!q || (agentName(agentById(d.aid)) || '').toLowerCase().includes(q)) && (!f || secrNouveau(d)));
   $('st-grid').innerHTML = D.map(d => { const a = agentById(d.aid), dt = new Date(d.t);
-    return `<button class="st-t" onclick="secrOuvrir('${d.k}')" title="Télécharger la fiche en PDF">${secrNouveau(d) ? '<span class="nv">NOUVEAU</span>' : ''}
-      <span class="ic">PDF</span>
+    return `<button class="st-t" onclick="secrOuvrir('${d.k}')" title="Télécharger ${d.type === 'ari' ? 'le relevé au format ODS' : 'la fiche en PDF'}">${secrNouveau(d) ? '<span class="nv">NOUVEAU</span>' : ''}
+      <span class="ic" style="${d.fmt === 'ODS' ? 'background:#1f7a3d' : ''}">${d.fmt}</span>
       <span><b class="nm">${esc(a ? a.nom + ' ' + a.prenom : 'Agent inconnu')}</b><br><span class="dt">Transmise le ${dt.toLocaleDateString('fr-FR')} à ${dt.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})}</span></span>
-      <span class="mo">${esc(d.motif)} ${d.an}</span>
-      <span class="res ${d.v.apte ? 'ok' : 'ko'}">${d.v.apte ? 'APTE' : 'INAPTE'} · ${d.v.c.filter(x => x === 'A').length}/${FV_ITEMS.length}</span></button>`; }).join('')
-    || `<p class="text-sm text-ink-500">${secrDocs().length ? 'Aucune fiche ne correspond.' : 'Aucune fiche transmise pour le moment. Les fiches apparaîtront ici dès qu’un formateur touchera « Transmettre au secrétariat ».'}</p>`;
+      <span class="mo">${esc(d.motif)}</span>
+      ${d.type === 'fiche' ? `<span class="res ${d.v.apte ? 'ok' : 'ko'}">${d.v.apte ? 'APTE' : 'INAPTE'} · ${d.v.c.filter(x => x === 'A').length}/${FV_ITEMS.length}</span>` : `<span class="res ok" style="background:#e8eefb;color:#2f5597">Contrôle : ${esc(d.v.ctrl || '—')}</span>`}</button>`; }).join('')
+    || `<p class="text-sm text-ink-500">${secrDocs().length ? 'Aucune fiche ne correspond.' : 'Aucun document transmis pour le moment. Les fiches de formation et les relevés ARI apparaîtront ici dès qu’ils seront transmis.'}</p>`;
   majSecrN();
 }
 function secrOuvrir(k){
   const d = secrDocs().find(x => x.k === k); if (!d) return;
   const v = secrVus(); v[k] = d.t; try { localStorage.setItem('secrVus_' + currentUser.id, JSON.stringify(v)); } catch (e) {}
-  fvPdfDe(k); setTimeout(renderSecretariat, 300);
+  if (d.type === 'ari') ariXls(d.v.id, 'ods'); else fvPdfDe(k); setTimeout(renderSecretariat, 300);
 }
 function voitSuiviCaserne(){ return !!(currentUser && (currentUser.secretaire || currentUser.isAdmin || currentUser.sog)); }
 function scOui(t){ return `<span class="sc-y">${t}</span>`; } function scNon(t){ return `<span class="sc-n">${t}</span>`; } function scVide(){ return '<span class="sc-z">–</span>'; }
@@ -7541,7 +7544,7 @@ function ariTransmettre(){
   const rec = {id, t: Date.now(), par: moi.id, date: ariBr.date, eq: ariBr.eq, ctrl: String(ariBr.ctrl).trim(), dctrl: ariBr.dctrl, b: net(ariBr.b), d: net(ariBr.d), m: net(ariBr.m), c: net(ariBr.c)};
   if (JSON.stringify(rec).length > 19000) return showToast('Relevé trop volumineux');
   data.ari = data.ari || {}; data.ari[id] = rec; saveData();
-  ariBr = null; ariVue = id; showToast('Relevé ARI transmis et enregistré'); renderAri();
+  ariBr = null; ariVue = id; showToast('Relevé ARI transmis et envoyé au secrétariat (format ODS)'); renderAri(); try { majSecrN(); } catch (e) {}
 }
 function ariSupprimer(id){ const r = data.ari[id]; if (!r || !confirm('Supprimer ce relevé ARI ?')) return; delete data.ari[id]; saveData(); if (ariVue === id) ariVue = null; renderAri(); }
 function ariPeutSuppr(r){ const m = vraiMoi(); return !!m && (m.isAdmin || isSog() || r.par === m.id); }
@@ -7570,8 +7573,50 @@ function ariModele(R){
   const H = {0: 32, 1: 26, 2: 24, 3: 20, 4: 50, 20: 30, 38: 24, 46: 21, 47: 26};
   return {C, rows: Array.from({length: 48}, (x, i) => H[i] || 19)};
 }
-async function ariXls(id){
+// ---- Export ODS (OpenDocument) écrit à la main : mêmes fusions, bordures, couleurs et dimensions que le tableur ----
+function odsZip(files){   // zip « stocké » (sans compression) ; mimetype en premier, comme l'exige l'ODF
+  const enc = new TextEncoder(), crcT = odsZip.t || (odsZip.t = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })());
+  const crc = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const parts = [], cent = []; let off = 0;
+  files.forEach(([nom, txt]) => { const n = enc.encode(nom), d = enc.encode(txt), c = crc(d), h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, 0, true); h.setUint32(14, c, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, n.length, true);
+    parts.push(new Uint8Array(h.buffer), n, d);
+    const e = new DataView(new ArrayBuffer(46)); e.setUint32(0, 0x02014b50, true); e.setUint16(4, 20, true); e.setUint16(6, 20, true); e.setUint32(16, c, true); e.setUint32(20, d.length, true); e.setUint32(24, d.length, true); e.setUint16(28, n.length, true); e.setUint32(42, off, true);
+    cent.push(new Uint8Array(e.buffer), n); off += 30 + n.length + d.length; });
+  const tc = cent.reduce((t, x) => t + x.length, 0), fin = new DataView(new ArrayBuffer(22));
+  fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, files.length, true); fin.setUint16(10, files.length, true); fin.setUint32(12, tc, true); fin.setUint32(16, off, true);
+  return new Blob([...parts, ...cent, new Uint8Array(fin.buffer)], {type: 'application/vnd.oasis.opendocument.spreadsheet'});
+}
+function ariOds(id){
   const R = data.ari[id]; if (!R) return;
+  const {C, rows} = ariModele(R), x = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const cm = px => (px * 0.02646).toFixed(3) + 'cm', styles = {}, sty = t => { const k = JSON.stringify(t); if (!styles[k]) styles[k] = {n: 'ce' + (Object.keys(styles).length + 1), t}; return styles[k].n; };
+  const fin = '0.5pt solid #000000', bd = t => t.bd === 'all' ? `fo:border="${fin}"` : t.bd === 'bas2' ? 'fo:border-bottom="1.5pt solid #000000"' : `fo:border-bottom="${fin}"`;
+  const grille = [], couvert = new Set(); C.forEach(c => { grille[c.r] = grille[c.r] || []; grille[c.r][c.c] = c; for (let i = c.r; i <= c.r2; i++) for (let j = c.c; j <= c.c2; j++) if (i !== c.r || j !== c.c) couvert.add(i + ':' + j); });
+  let lignes = '';
+  rows.forEach((h, r) => { lignes += `<table:table-row table:style-name="ro${r}">`;
+    for (let c = 0; c < ARI_W.length; c++) {
+      const k = (grille[r] || [])[c];
+      if (k) { const span = (k.c2 > k.c ? ` table:number-columns-spanned="${k.c2 - k.c + 1}"` : '') + (k.r2 > k.r ? ` table:number-rows-spanned="${k.r2 - k.r + 1}"` : '');
+        lignes += `<table:table-cell table:style-name="${sty(k.st)}"${span} office:value-type="string">${k.v ? k.v.split('\n').map(l => `<text:p>${x(l)}</text:p>`).join('') : ''}</table:table-cell>`; }
+      else if (couvert.has(r + ':' + c)) lignes += '<table:covered-table-cell/>';
+      else lignes += '<table:table-cell/>';
+    }
+    lignes += '</table:table-row>'; });
+  const st = Object.values(styles).map(({n, t}) => `<style:style style:name="${n}" style:family="table-cell"><style:table-cell-properties ${t.bg ? `fo:background-color="#${t.bg}"` : ''} ${bd(t)} style:vertical-align="middle" fo:wrap-option="wrap"/><style:paragraph-properties fo:text-align="${t.al === 'left' ? 'start' : t.al === 'right' ? 'end' : 'center'}"/><style:text-properties style:font-name="Arial" fo:font-family="Arial" fo:font-size="${t.sz || 10}pt" ${t.b ? 'fo:font-weight="bold"' : ''} fo:color="#${t.fc || '000000'}"/></style:style>`).join('')
+    + ARI_W.map((w, i) => `<style:style style:name="co${i}" style:family="table-column"><style:table-column-properties style:column-width="${cm(w)}"/></style:style>`).join('')
+    + rows.map((h, r) => `<style:style style:name="ro${r}" style:family="table-row"><style:table-row-properties style:row-height="${cm(h)}" style:use-optimal-row-height="false"/></style:style>`).join('');
+  const NS = 'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"';
+  const content = `<?xml version="1.0" encoding="UTF-8"?><office:document-content ${NS} office:version="1.2"><office:font-face-decls><style:font-face style:name="Arial" svg:font-family="Arial" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"/></office:font-face-decls><office:automatic-styles>${st}</office:automatic-styles><office:body><office:spreadsheet><table:table table:name="Relevé ARI">${ARI_W.map((w, i) => `<table:table-column table:style-name="co${i}"/>`).join('')}${lignes}</table:table></office:spreadsheet></office:body></office:document-content>`;
+  const styles_xml = `<?xml version="1.0" encoding="UTF-8"?><office:document-styles ${NS} office:version="1.2"><office:automatic-styles><style:page-layout style:name="pm1"><style:page-layout-properties fo:page-width="21cm" fo:page-height="29.7cm" style:print-orientation="portrait" fo:margin-top="1cm" fo:margin-bottom="1cm" fo:margin-left="1cm" fo:margin-right="1cm" style:scale-to-pages="1"/></style:page-layout></office:automatic-styles><office:master-styles><style:master-page style:name="Default" style:page-layout-name="pm1"/></office:master-styles></office:document-styles>`;
+  const manifest = '<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.spreadsheet"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/></manifest:manifest>';
+  const blob = odsZip([['mimetype', 'application/vnd.oasis.opendocument.spreadsheet'], ['content.xml', content], ['styles.xml', styles_xml], ['META-INF/manifest.xml', manifest]]);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ariNomFic(R) + '.ods'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  showToast('Relevé ARI téléchargé au format ODS');
+}
+async function ariXls(id, fmt){
+  if (fmt === 'ods') return ariOds(id);
+  const R = data.ari[id]; if (!R) return; fmt = 'xlsx';
   let X; try { X = await ariLibXls(); } catch (e) { return showToast(e.message); }
   const {C, rows} = ariModele(R), ws = {}, merges = [], A = (r, c) => X.utils.encode_cell({r, c});
   const fin = {style: 'thin', color: {rgb: '000000'}};
@@ -7583,7 +7628,7 @@ async function ariXls(id){
   ws['!ref'] = 'A1:I48'; ws['!merges'] = merges; ws['!cols'] = ARI_W.map(w => ({wpx: w})); ws['!rows'] = rows.map(h => ({hpx: h}));
   ws['!margins'] = {left: 0.4, right: 0.4, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2};
   const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'Relevé ARI');
-  X.writeFile(wb, ariNomFic(R) + '.xlsx'); showToast('Fichier Excel téléchargé');
+  X.writeFile(wb, ariNomFic(R) + '.' + fmt, {bookType: fmt}); showToast(fmt === 'ods' ? 'Fichier ODS téléchargé' : 'Fichier Excel téléchargé');
 }
 async function ariPdf(id){   // PDF vectoriel dessiné case par case (mêmes bordures, couleurs, fusions)
   const R = data.ari[id]; if (!R) return;
